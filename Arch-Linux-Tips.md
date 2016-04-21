@@ -15,15 +15,18 @@ sudo pip2 install esptool
 
 # Install Development Version
 
+If you'd like the latest development version from github, instead:
+
 ```
 sudo pacman -S python2-pip
-cd /directory/with/esptool
+git clone git@github.com:themadinventor/esptool.git
+cd esptool
 sudo pip2 install .
 ```
 
 # Use 'Development Mode'
 
-If you want to run the current development version while working on it, you can use pip's "[development mode](http://python-packaging-user-guide.readthedocs.org/en/latest/distributing/#working-in-development-mode)" to install esptool.py but have it link to your local directory:
+If you want to run the current development version while making changes to it, you can use pip's "[development mode](http://python-packaging-user-guide.readthedocs.org/en/latest/distributing/#working-in-development-mode)" to install esptool.py but have it link to your local directory:
 
 ```
 sudo pacman -S python2-pip
