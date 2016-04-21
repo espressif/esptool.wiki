@@ -1,6 +1,6 @@
 Arch Linux ships its default `python` executable as Python 3, not Python 2 like almost everywhere else (and as [recommended by PEP-394](https://www.python.org/dev/peps/pep-0394/)). 
 
-As discussed in [various issues](https://github.com/themadinventor/esptool/issues/21), we can't change to `/usr/bin/env python2` without breaking other things.
+As discussed in [various issues](https://github.com/themadinventor/esptool/issues/21), we can't change to `/usr/bin/env python2` without breaking other platforms.
 
 Recommended fixes for Arch users are:
 
