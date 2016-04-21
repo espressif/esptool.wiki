@@ -13,9 +13,17 @@ sudo pip2 install esptool
 
 ... you get the latest stable version as `/usr/bin/esptool.py`, and it correctly uses Python 2 when you run it.
 
+# Install Development Version
+
+```
+sudo pacman -S python2-pip
+cd /directory/with/esptool
+sudo pip2 install .
+```
+
 # Use 'Development Mode'
 
-If you want to run the current development version, you can use pip's "[development mode](http://python-packaging-user-guide.readthedocs.org/en/latest/distributing/#working-in-development-mode)" to install esptool.py but have it link to your local directory:
+If you want to run the current development version while working on it, you can use pip's "[development mode](http://python-packaging-user-guide.readthedocs.org/en/latest/distributing/#working-in-development-mode)" to install esptool.py but have it link to your local directory:
 
 ```
 sudo pacman -S python2-pip
@@ -23,7 +31,7 @@ cd /directory/with/esptool
 sudo pip2 install -e .
 ```
 
-... you will get a file `/usr/bin/esptool.py` that correctly uses Python 2 to launch the local copy of esptool.py.
+... you will get a file `/usr/bin/esptool.py` that correctly uses Python 2 to launch the local directory's copy of esptool.py.
 
 # Other Fixes
 
