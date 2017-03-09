@@ -103,25 +103,44 @@ By default, `espefuse.py` will ask you to type BURN before it permanently sets a
 
 # Setting Flash Voltage (VDD_SDIO)
 
-After reset, the default ESP32 behaviour is to enable and configure the flash voltage regulator (VDD_SDIO) based on the level of the MTDI pin (GPIO12) and whether an external voltage supply is detected on the VDD_SDIO power pin. Consult ESP32 Technical Reference Manual chapter 4.8.1 "VDD_SDIO Power Domain" for details.
+After reset, the default ESP32 behaviour is to enable and configure the flash voltage regulator (VDD_SDIO) based on the level of the MTDI pin (GPIO12) and whether an external voltage supply is detected on the VDD_SDIO power pin.
 
-A combination of 3 efuses (`XPD_SDIO_FORCE`, `XPD_SDIO_REG`, `XPD_SDIO_TIEH`) can be burned in order to override this behaviour and set a particular VDD_SDIO configuration. This is possible by burning the efuses individually, but the `set_flash_voltage` command makes it easier:
+The default behaviour on reset is:
 
-* `espefuse.py set_flash_voltage 1.8V`
-  * Forces VDD_SDIO regulator to enable at 1.8V.
-  * MTDI pin (GPIO12) or any external voltage is ignored.
-* `espefuse.py set_flash_voltage 3.3V`
-  * Forces VDD_SDIO regular to enable at 3.3V.
-  * MTDI pin (GPIO12) or any external voltage is ignored.
-* `espefuse.py set_flash_voltage OFF`
-  * Forces VDD_SDIO to disable.
-  * Flash must be powered externally and voltage supplied to VDD_SDIO pin of ESP32.
+| VDD_SDIO Pin             | MTDI (GPIO12) Pin  | VDD_SDIO Internal Regulator |
+| ------------------------ | ------------------ | --------------------------- |
+| No external voltage      | High               | Enabled at 1.8V             |
+| No external voltage      | Low or unconnected | Enabled at 3.3V             |
+| External voltage applied | (Ignored)          | Disabled                    |
 
-Setting efuses is non-reversible. However, it is possible to make some particular subsequent changes to the flash voltage configuration:
+Consult ESP32 Technical Reference Manual chapter 4.8.1 "VDD_SDIO Power Domain" for details.
 
-* `set_flash_voltage OFF` can be changed to `set_flash_voltage 1.8V` or `set_flash_voltage 3.3V`.
-* `set_flash_voltage 1.8V` can be changed to `set_flash_voltage 3.3V`
-* `set_flash_voltage 3.3V` is entirely permanent (all three efuses are burned in this configuration).
+A combination of 3 efuses (`XPD_SDIO_FORCE`, `XPD_SDIO_REG`, `XPD_SDIO_TIEH`) can be burned in order to override this behaviour and set a particular VDD_SDIO configuration. These efuses can be burned with individual commands, but the `set_flash_voltage` command makes it easier:
+
+## espefuse.py set_flash_voltage OFF
+* VDD_SDIO regulator always disabled.
+* MTDI pin (GPIO12) is ignored.
+* Flash must be powered externally and voltage supplied to VDD_SDIO pin of ESP32.
+* Efuse `XPD_SDIO_FORCE` is burned.
+
+## espefuse.py set_flash_voltage 1.8V
+* VDD_SDIO regulator always enables at 1.8V.
+* MTDI pin (GPIO12) is ignored.
+* External voltage should not be supplied to VDD_SDIO.
+* Efuses `XPD_SDIO_FORCE` and `XPD_SDIO_REG` are burned.
+
+## espefuse.py set_flash_voltage 3.3V
+* VDD_SDIO regulator always enables at 3.3V.
+* MTDI pin (GPIO12) is ignored.
+* External voltage should not be supplied to VDD_SDIO.
+* Efuses `XPD_SDIO_FORCE`, `XPD_SDIO_REG`, `XPD_SDIO_TIEH` are burned.
+
+## Subsequent changes
+
+Burning efuses is non-reversible. However, limited changes can be made by burning additional efuses:
+
+* `set_flash_voltage OFF` can be changed to `1.8V` or `3.3V`.
+* `set_flash_voltage 1.8V` can be changed to `3.3V`
 
 # Burning a key
 
