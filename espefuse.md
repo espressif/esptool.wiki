@@ -160,6 +160,35 @@ Normally, a key will only be burned if the efuse block has not been previously w
 
 The `--do-not-confirm` option can be used with `burn_key`, otherwise a manual confirmation step is required.
 
+# SPI flash pins
+
+The following efuses configure the SPI flash pins which are used to boot:
+
+```
+SPI_PAD_CONFIG_CLK     Override SD_CLK pad (GPIO6/SPICLK)                = 0 R/W (0x0)
+SPI_PAD_CONFIG_Q       Override SD_DATA_0 pad (GPIO7/SPIQ)               = 0 R/W (0x0)
+SPI_PAD_CONFIG_D       Override SD_DATA_1 pad (GPIO8/SPID)               = 0 R/W (0x0)
+SPI_PAD_CONFIG_HD      Override SD_DATA_2 pad (GPIO9/SPIHD)              = 0 R/W (0x0)
+SPI_PAD_CONFIG_CS0     Override SD_CMD pad (GPIO11/SPICS0)               = 0 R/W (0x0)
+```
+
+On ESP32 chips without integrated SPI flash, these efuses are set to zero in the factory. This causes the default GPIO pins (shown in the summary output above) to be used for the SPI flash.
+
+On ESP32 chips with integrated internal SPI flash, these efuses are burned in the factory to the GPIO numbers where the flash is connected. These values override the defaults on boot.
+
+In order to change the SPI flash pin configuration, these efuses can be burned to the GPIO numbers where the flash is connected. If at least one of these efuses is burned, all of of them must be set to the correct values.
+
+If these efuses are burned, GPIO1 (U0TXD pin) is no longer consulted to set the boot mode from SPI to HSPI flash on reset.
+
+These pins can be set to any GPIO number in the range 0-29, 32 or 33. Values 30 and 31 cannot be set. The "raw" hex value for pins 32,33 is 30,31 (this is visible in the summary output if these pins are configured for any SPI I/Os.)
+
+ie:
+```
+SPI_PAD_CONFIG_CS0     Override SD_CMD pad (GPIO11/SPICS0)               = 32 R/W (0x1e)
+```
+
+If using the `burn_efuse` command to configure these pins, always specify the actual GPIO number you wish to set.
+
 # Read- and Write- protecting efuses
 
 **This command can severely limit your ESP32 options**
