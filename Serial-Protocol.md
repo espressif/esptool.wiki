@@ -1,3 +1,5 @@
+**NOTE: This page predates esptool becoming an official Espressif project and is not up to date, and probably missing a lot of detail. See [this issue](https://github.com/espressif/esptool/issues/248).**
+
 # Serial Protocol
 
 This is technical documentation for the serial protocol used by the bootloader in the ESP8266 ROM.
