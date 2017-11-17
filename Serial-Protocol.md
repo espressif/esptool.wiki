@@ -33,7 +33,11 @@ Byte   | Name		| Comment
 8      | Status		| Status flag, success (`0`) or failure (`1`)
 9      | Error		| Last error code, not reset on success
 
+Reading ESP8266 response should be done with some timeout until response command code matches one from request.
+
 ## Opcodes
+
+### Supported by ESP8266
 
 Byte   | Name			| Input		| Output
 -------|------------------------|---------------|------------------------
@@ -46,7 +50,27 @@ Byte   | Name			| Input		| Output
 `0x08` | Sync Frame		| `0x07 0x07 0x12 0x20`, `0x55` 32 times |
 `0x09` | Write register		| Four 32-bit words: address, value, mask and delay (in microseconds) | Body is `0x00 0x00` if successful
 `0x0a` | Read register		| Address as 32-bit word | Read data as 32-bit word in `value` field
+
+### Introduced in ESP32 and ESP8266 with stub
+
+Byte   | Name			| Input		| Output
+-------|------------------------|---------------|------------------------
 `0x0b` | Configure SPI params	| 24 bytes of unidentified SPI parameters |
+`0x0d` | Attach SPI | 32-bit word and 4 bytes: 
+`0x0f` | Change Baud rate | Two 32-bit words: new baud rate, `0`
+`0x10` | Begin deflate data transfer | Four 32-bit words: write size, number of blocks, flash write size, offset
+`0x11` | Send deflate data chunk | Four 32-bit words: length of data, sequence number, `0`, `0`, then data, then data checksum
+`0x12` | End deflate data transfer | One 32-bit word: `0` to reboot, `1` to stay
+`0x13` | Check flash MD5 | Four 32-bit words: address, size, `0`, `0` | Body contains 16 raw bytes or 32 hex-coded ASCII of calculated MD5
+
+### Commands exclusive to 8266 software bootloader stubs
+
+Byte   | Name			| Input		| Output
+-------|------------------------|---------------|------------------------
+`0xd0` | Erase flash
+`0xd1` | Erase flash region
+`0xd2` | Read flash
+`0xd3` | Run user code
 
 ## Checksum
 Each byte in the payload is XOR'ed together, as well as the magic number `0xEF`.
