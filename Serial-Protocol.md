@@ -58,8 +58,8 @@ Byte   | Name			| Input		| Output
 `0x0b` | Configure SPI params	| 24 bytes of unidentified SPI parameters |
 `0x0d` | Attach SPI | 32-bit word and 4 bytes: 
 `0x0f` | Change Baud rate | Two 32-bit words: new baud rate, `0`
-`0x10` | Begin deflate data transfer | Four 32-bit words: write size, number of blocks, flash write size, offset
-`0x11` | Send deflate data chunk | Four 32-bit words: length of data, sequence number, `0`, `0`, then data, then data checksum
+`0x10` | Begin deflate data transfer | Four 32-bit words: uncompressed size, number of block transfers, block transfer size, starting offset.<br>On stub bootloaders uncompressed size is exact byte count to be written, whereas on ROM bootloader it is rounded up to block size.
+`0x11` | Send deflate data chunk | Four 32-bit words: data size, sequence number, `0`, `0`, then data
 `0x12` | End deflate data transfer | One 32-bit word: `0` to reboot, `1` to stay
 `0x13` | Check flash MD5 | Four 32-bit words: address, size, `0`, `0` | Body contains 16 raw bytes or 32 hex-coded ASCII of calculated MD5
 
