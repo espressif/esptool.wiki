@@ -55,7 +55,7 @@ Byte   | Name			| Input		| Output
 
 Byte   | Name			| Input		| Output
 -------|------------------------|---------------|------------------------
-`0x0b` | Configure SPI params	| 24 bytes of unidentified SPI parameters |
+`0x0b` | Configure SPI params	| Six 32-bit words: id, total size in bytes, block size, sector size, page size, status mask. All except total size have hardcoded values. |
 `0x0d` | Attach SPI | 32-bit word and 4 bytes: 
 `0x0f` | Change Baud rate | Two 32-bit words: new baud rate, `0`
 `0x10` | Begin deflate data transfer | Four 32-bit words: uncompressed size, number of block transfers, block transfer size, starting offset.<br>On stub bootloaders uncompressed size is exact byte count to be written, whereas on ROM bootloader it is rounded up to block size.
