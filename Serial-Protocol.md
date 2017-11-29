@@ -75,3 +75,9 @@ Byte   | Name			| Input		| Output
 ## Checksum
 Each byte in the payload is XOR'ed together, as well as the magic number `0xEF`.
 The result is stored as a zero-padded byte in the 32-bit checksum field in the header.
+
+## Protocol flow
+
+- After putting ESP in bootloader mode, the first packet to send is sync (`0x08`). This packet should be sent a couple of times until ESP starts responding.
+- Then goes writing updated bootloader code to chip's RAM.
+  - After successfully uploading data to RAM stub uploader will respond using "OHAI" packet (`0xC0 0x4F 0x48 0x41 0x49 0xC0`)
