@@ -44,7 +44,7 @@ Byte   | Name			| Input		| Output
 `0x02` | Flash Download Start	| total size, number of blocks, block size, offset	|
 `0x03` | Flash Download Data	| size, sequence number, data. checksum in value field. |
 `0x04` | Flash Download Finish	| reboot flag? |
-`0x05` | RAM Download Start	| total size, packet size, number of packets, memory offset |
+`0x05` | RAM Download Start	| total size, number of packets, data size in one packet, memory offset |
 `0x06` | RAM Download Finish	| execute flag, entry point |
 `0x07` | RAM Download Data	| Four 32-bit words: size, sequence numer, zero, zero, then data. Checksum in dedicated field. |
 `0x08` | Sync Frame		| `0x07 0x07 0x12 0x20`, `0x55` 32 times |
