@@ -25,7 +25,7 @@ esptool.py --port rfc2217://ADDRESS_OF_SERVER:4000 flash_id
 
 # Raw sockets
 
-For devices which don't support the full RFC2217, it is also possible to specify `--port socket://<host>:<port>` syntax for a simple "raw TCP socket" protocol.
+For servers or hardware network/serial adapters which don't support the full RFC2217, it is also possible to specify `--port socket://<host>:<port>` syntax for a simple "raw TCP socket" protocol.
 
 These raw sockets don't support setting the baud rate or automatic resetting into the bootloader. If using this mode, don't pass the `--baud` option to esptool.py. You need to set the baud rate manually on the server, and manually reset the chip into the bootloader mode (or use some other signalling/control method to tell the server to do so).
 
