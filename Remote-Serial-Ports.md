@@ -6,7 +6,7 @@ It is possible to connect to any networked remote serial port that supports [RFC
 esptool.py --port rfc2217://192.168.1.77:4000 flash_id
 ```
 
-Custom baud rates and DTR/RTS automatic resetting are supported over the RFC2217 protocol.
+Custom baud rates and DTR/RTS automatic resetting are supported over the RFC2217 protocol, the same as for a local serial port (note: automatic resetting may have some difficulties if network latency is high).
 
 ## Pyserial Example Servers
 
