@@ -1,0 +1,51 @@
+# RFC2217
+
+It is possible to connect to any networked remote serial port that supports [RFC2217](http://www.ietf.org/rfc/rfc2217.txt) (Telnet) protocol. To do this, specify the serial port to `esptool.py` as `rfc2217://<host>:<port>`. For example:
+
+```
+esptool.py --port rfc2217://192.168.1.77:4000 flash_id
+```
+
+Custom baud rates and DTR/RTS automatic resetting are supported over the RFC2217 protocol.
+
+## Pyserial Example Servers
+
+pyserial (which is a dependency of esptool.py) includes two RFC2217 example programs - [a single-port example](http://pyserial.readthedocs.io/en/latest/examples.html#single-port-tcp-ip-serial-bridge-rfc-2217) and a [multi-port example](http://pyserial.readthedocs.io/en/latest/examples.html#multi-port-tcp-ip-serial-bridge-rfc-2217).
+
+These example servers can run on any OS that supports pyserial, and are the simplest way to connect to an Espressif SoC over the network.
+
+On server:
+```
+rfc2217_server.py -p 4000 /dev/ttyUSB1
+```
+On client:
+```
+esptool.py --port rfc2217://ADDRESS_OF_SERVER:4000 flash_id
+```
+
+# Raw sockets
+
+For devices which don't support the full RFC2217, it is also possible to specify `--port socket://<host>:<port>` syntax for a simple "raw TCP socket" protocol.
+
+These raw sockets don't support setting the baud rate or automatic resetting into the bootloader. If using this mode, don't pass the `--baud` option to esptool.py. You need to set the baud rate manually on the server, and manually reset the chip into the bootloader mode (or use some other signalling/control method to tell the server to do so).
+
+Here's a very basic example using the common Linux/OSX command line "netcat" and "stty" commands:
+
+On server:
+```
+stty -F /dev/ttyUSB1 230400  # set baud rate
+nc -p 4000 -lk < /dev/ttyUSB1 > /dev/ttyUSB1
+```
+On client:
+```
+esptool.py -p socket://localhost:4000 flash_id
+```
+
+Using RFC2217 is strongly recommended where possible.
+
+# More Details
+
+All of the remote serial port support comes via pyserial. Read more here:
+http://pyserial.readthedocs.io/en/latest/url_handlers.html
+
+(Note that the link is to the documentation for the most recent pyserial version. You may have an older version.)
