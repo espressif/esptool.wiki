@@ -1,6 +1,6 @@
 # Firmware image format
 
-**Note: Currently this document refers to ESP8266 only. ESP32 has some additional formatting.**
+**Note: Currently this document refers to ESP8266 only. ESP32 has some additional headers.**
 
 This is technical documentation for the firmware image format used by the ROM bootloader. These are the images created by `esptool.py elf2image`.
 
