@@ -1,6 +1,6 @@
 # Serial Protocol
 
-This is technical documentation for the serial protocol used by the UART bootloader in the ESP8266 & ESP32 ROMs.
+This is technical documentation for the serial protocol used by the UART bootloader in the ESP8266 & ESP32 ROMs and the esptool.py software "stub loader" program.
 
 The UART bootloader runs on chip reset if certain strapping pins are set. See [Entering The Bootloader](https://github.com/espressif/esptool/#entering-the-bootloader) for details of this process.
 
