@@ -87,8 +87,8 @@ Byte   | Name        | Description                 | Input Data                 
 `0x03` | FLASH_DATA  | Flash Download Data         | size, sequence number, data. checksum in value field. |
 `0x04` | FLASH_END   | Finish Flash Download       | One 32-bit word: `0` to reboot, `1` to stay in loader.
 `0x05` | MEM_BEGIN   | Begin RAM Download Start    | total size, number of data packets, data size in one packet, memory offset |
-`0x06` | MEM_DATA    | RAM Download Data           | Four 32-bit words: size, sequence numer, zero, zero, then data. Checksum in dedicated field. |
-`0x07` | MEM_END     | Finish RAM Download         | Two 32-bit words: execute flag, entry point address |
+`0x06` | MEM_END     | Finish RAM Download         | Two 32-bit words: execute flag, entry point address |
+`0x07` | MEM_DATA    | RAM Download Data           | Four 32-bit words: size, sequence numer, zero, zero, then data. Checksum in dedicated field. |
 `0x08` | SYNC        | Sync Frame                  | 36 bytes: `0x07 0x07 0x12 0x20`, followed by 32 x `0x55` |
 `0x09` | WRITE_REG   | Write 32-bit memory address | Four 32-bit words: address, value, mask and delay (in microseconds) |
 `0x0a` | READ_REG    | Read 32-bit memory address  | Address as 32-bit word | Read data as 32-bit word in `value` field
