@@ -29,16 +29,8 @@ Byte   | Name       | Comment
 0      | Direction  | Always `0x00` for requests
 1      | Command    | Command identifier (see [Command Opcodes](#command-opcodes)).
 2-3    | Size       | Length of Data field, in bytes.
-4-7    | Checksum   | Simple checksum of data field (see [Checksum](#checksum)).
+4-7    | Checksum   | Simple checksum of part of the data field (only used for some commands, see [Checksum](#checksum)).
 8..n   | Data       | Variable length data payload (0-65535 bytes, as indicated by Size parameter). Usage depends on specific command.
-
-### Checksum
-
-The checksum field is ignored (can be zero) for all comands except for MEM_DATA, FLASH_DATA, and FLASH_DEFL_DATA.
-
-To calculate checksum, start with seed value 0xEF and XOR each individual byte in the Data payload (last row of the above table) together. The 8-bit result is stored in the checksum field of the header (as a little endian 32-bit value).
-
-Note: Because this checksum is not adequate to detect every instance of data corruption, the SPI_FLASH_MD5 command was added to validate flash contents after flashing. See [Verifying Uploaded Data](#verifying-uploaded-data), below.
 
 ## Response
 
@@ -70,7 +62,7 @@ Size-3 | Error      | If Status 1, this indicates the type of error.
 Size-2 | Reserved   |
 Size-1 | Reserved   |
 
-If the software stub loader is used, the status response is always 2 bytes for both ESP8266 & ESP32. The software stub loader uses different Error codes to the ROM loaders (consult the software stub source code for a list).
+If the software stub loader is used, the status response is always 2 bytes for both ESP8266 & ESP32. The software stub loader uses different Error codes to the ROM loaders ([see here for a list](https://github.com/espressif/esptool/blob/master/flasher_stub/stub_flasher.h#L95)).
 
 After sending a command, the host should continue to read response packets until one is received where the Command field matches the request's Command field, or a timeout is exceeded.
 
@@ -82,11 +74,11 @@ After sending a command, the host should continue to read response packets until
 Byte   | Name        | Description                 | Input Data                                | Output Data
 -------|-------------|-----------------------------|-------------------------------------------|-------------
 `0x02` | FLASH_BEGIN | Begin Flash Download        | Four 32-bit words: size to erase, number of data packets, data size in one packet, flash offset. |
-`0x03` | FLASH_DATA  | Flash Download Data         | size, sequence number, data. checksum in value field. |
+`0x03` | FLASH_DATA  | Flash Download Data         | Four 32-bit words: data size, sequence number, `0`, `0`, then data. |
 `0x04` | FLASH_END   | Finish Flash Download       | One 32-bit word: `0` to reboot, `1` to stay in loader.
 `0x05` | MEM_BEGIN   | Begin RAM Download Start    | total size, number of data packets, data size in one packet, memory offset |
 `0x06` | MEM_END     | Finish RAM Download         | Two 32-bit words: execute flag, entry point address |
-`0x07` | MEM_DATA    | RAM Download Data           | Four 32-bit words: size, sequence numer, zero, zero, then data. Checksum in dedicated field. |
+`0x07` | MEM_DATA    | RAM Download Data           | Four 32-bit words: data size, sequence number, `0`, `0`, then data. Checksum in dedicated field. |
 `0x08` | SYNC        | Sync Frame                  | 36 bytes: `0x07 0x07 0x12 0x20`, followed by 32 x `0x55` |
 `0x09` | WRITE_REG   | Write 32-bit memory address | Four 32-bit words: address, value, mask and delay (in microseconds) |
 `0x0a` | READ_REG    | Read 32-bit memory address  | Address as 32-bit word | Read data as 32-bit word in `value` field
@@ -113,6 +105,25 @@ Byte   | Name         | Descripton                    | Input     | Output
 `0xd1` | ERASE_REGION | Erase flash region     | Two 32-bit words: flash offset to erase, erase size in bytes. Both must be multiples of flash sector size. |
 `0xd2` | READ_FLASH   | Read flash             | Four 32-bit words: flash offset, read length, flash sector size, read packet size, maximum number of un-acked packets | Sent in subsequent SLIP packets, see [Reading Flash](#reading-flash)
 `0xd3` | RUN_USER_CODE| Exits loader and runs user code  | |
+
+### Checksum
+
+The checksum field is ignored (can be zero) for all comands except for MEM_DATA, FLASH_DATA, and FLASH_DEFL_DATA.
+
+Each of the `_DATA` command packets has the same "data payload" format:
+
+Bytes  | Name                    | Format  
+-------|-------------------------|-----------------------------
+0-3    | "Data to write" length  | Little endian 32-bit word.
+4-7    | Sequence number         | Little endian 32-bit word.
+8-15   | 0                       | Two words of all zeroes, unused.
+16-    | "Data to write"         | Length given at beginning of payload.
+
+The checksum is only applied this final "data to write" section, not the first 16 bytes of data.
+
+To calculate checksum, start with seed value 0xEF and XOR each individual byte in the "data to write". The 8-bit result is stored in the checksum field of the packet header (as a little endian 32-bit value).
+
+Note: Because this checksum is not adequate to ensure valid data, the SPI_FLASH_MD5 command was added to validate flash contents after flashing. It is recommended that this command is always used. See [Verifying Uploaded Data](#verifying-uploaded-data), below.
 
 # Functional Description
 
