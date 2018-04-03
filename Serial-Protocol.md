@@ -20,11 +20,9 @@ The bootloader protocol uses [SLIP](http://en.wikipedia.org/wiki/SLIP) packet fr
 
 Each SLIP packet begins and ends with `0xC0`. Within the packet, all occurrences of `0xC0` and `0xDB` are replaced with `0xDB 0xDC` and `0xDB 0xDD`, respectively.
 
-Inside the frame, the packet consists of a header and a variable-length body. All multi-byte fields are little-endian.
-
 ## Command
 
-Each command is initiated by the host and results in a response packet.
+Each command is a SLIP packet initiated by the host and results in a response packet. Inside the packet, the packet consists of a header and a variable-length body. All multi-byte fields are little-endian.
 
 Byte   | Name       | Comment
 -------|----------------|-------------------------------
@@ -32,19 +30,19 @@ Byte   | Name       | Comment
 1      | Command    | Command identifier (see [Command Opcodes](#command-opcodes)).
 2-3    | Size       | Length of Data field, in bytes.
 4-7    | Checksum   | Simple checksum of data field (see [Checksum](#checksum)).
-8..n   | Data       | Variable length payload (0-65535 bytes, as indicated by Size parameter). Usage depends on specific command.
+8..n   | Data       | Variable length data payload (0-65535 bytes, as indicated by Size parameter). Usage depends on specific command.
 
 ### Checksum
 
 The checksum field is ignored (can be zero) for all comands except for MEM_DATA, FLASH_DATA, and FLASH_DEFL_DATA.
 
-To calculate checksum, start with seed value 0xEF and XOR each individual byte in the data payload together. The 8-bit result is stored in the checksum field of the header (as a little endian 32-bit value).
+To calculate checksum, start with seed value 0xEF and XOR each individual byte in the Data payload (last row of the above table) together. The 8-bit result is stored in the checksum field of the header (as a little endian 32-bit value).
 
 Note: Because this checksum is not adequate to detect every instance of data corruption, the SPI_FLASH_MD5 command was added to validate flash contents after flashing. See [Verifying Uploaded Data](#verifying-uploaded-data), below.
 
 ## Response
 
-Each received command will result in a response packet sent from the ESP chip to the host.
+Each received command will result in a response SLIP packet sent from the ESP chip to the host. Contents of the response packet is:
 
 Byte   | Name       | Comment
 -------|------------|-------------------------------
@@ -52,7 +50,7 @@ Byte   | Name       | Comment
 1      | Command    | Same value as Command identifier in the request packet that trigged the response
 2-3    | Size       | Size of data field. At least 2 bytes (ESP8266) or 4 bytes (ESP32).
 4-7    | Value      | Response data for some operations
-8..n   | Data       | Variable length payload. Length indicated by "Size" field. 
+8..n   | Data       | Variable length data payload. Length indicated by "Size" field. 
 
 The final bytes of the Data payload indicate command status:
 
