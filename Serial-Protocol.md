@@ -74,11 +74,11 @@ After sending a command, the host should continue to read response packets until
 Byte   | Name        | Description                 | Input Data                                | Output Data
 -------|-------------|-----------------------------|-------------------------------------------|-------------
 `0x02` | FLASH_BEGIN | Begin Flash Download        | Four 32-bit words: size to erase, number of data packets, data size in one packet, flash offset. |
-`0x03` | FLASH_DATA  | Flash Download Data         | Four 32-bit words: data size, sequence number, `0`, `0`, then data. |
+`0x03` | FLASH_DATA  | Flash Download Data         | Four 32-bit words: data size, sequence number, `0`, `0`, then data. Uses [Checksum](#checksum). |
 `0x04` | FLASH_END   | Finish Flash Download       | One 32-bit word: `0` to reboot, `1` to stay in loader.
 `0x05` | MEM_BEGIN   | Begin RAM Download Start    | total size, number of data packets, data size in one packet, memory offset |
 `0x06` | MEM_END     | Finish RAM Download         | Two 32-bit words: execute flag, entry point address |
-`0x07` | MEM_DATA    | RAM Download Data           | Four 32-bit words: data size, sequence number, `0`, `0`, then data. Checksum in dedicated field. |
+`0x07` | MEM_DATA    | RAM Download Data           | Four 32-bit words: data size, sequence number, `0`, `0`, then data. Uses [Checksum](#checksum). |
 `0x08` | SYNC        | Sync Frame                  | 36 bytes: `0x07 0x07 0x12 0x20`, followed by 32 x `0x55` |
 `0x09` | WRITE_REG   | Write 32-bit memory address | Four 32-bit words: address, value, mask and delay (in microseconds) |
 `0x0a` | READ_REG    | Read 32-bit memory address  | Address as 32-bit word | Read data as 32-bit word in `value` field
@@ -91,7 +91,7 @@ Byte   | Name                | Description                 | Input Data     | Ou
 `0x0d` | SPI_ATTACH       | Attach SPI flash | 32-bit word: Zero for normal SPI flash, other values to configure HSPI. Additional 4 bytes (zeroes) for ESP32 ROM loader only.
 `0x0f` | CHANGE_BAUDRATE  | Change Baud rate | Two 32-bit words: new baud rate, `0`
 `0x10` | FLASH_DEFL_BEGIN | Begin compressed flash download | Four 32-bit words: uncompressed size, number of data packets, data packet size, flash offset.<br>With stub loader the uncompressed size is exact byte count to be written, whereas on ROM bootloader it is rounded up to flash erase block size.
-`0x11` | FLASH_DEFL_DATA  | Compressed flash download data  | Four 32-bit words: data size, sequence number, `0`, `0`, then data. Checksum field should contain only checksum of data bytes.   | Error code `0xC1` on checksum error.
+`0x11` | FLASH_DEFL_DATA  | Compressed flash download data  | Four 32-bit words: data size, sequence number, `0`, `0`, then data. Uses [Checksum](#checksum).   | Error code `0xC1` on checksum error.
 `0x12` | FLASH_DEFL_END   | End compressed flash download   | One 32-bit word: `0` to reboot, `1` to stay in loader.
 `0x13` | SPI_FLASH_MD5    | Calculate MD5 of flash region   | Four 32-bit words: address, size, `0`, `0` | Body contains 16 raw bytes (stub loader) or 32 hex-coded ASCII (ROM loader) of calculated MD5
 
