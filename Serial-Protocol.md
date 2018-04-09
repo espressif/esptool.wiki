@@ -40,9 +40,11 @@ Byte   | Name       | Comment
 -------|------------|-------------------------------
 0      | Direction  | Always `0x01` for responses
 1      | Command    | Same value as Command identifier in the request packet that trigged the response
-2-3    | Size       | Size of data field. At least 2 bytes (ESP8266) or 4 bytes (ESP32).
+2-3    | Size       | Size of data field. At least the length of the [status bytes](#status-bytes) (2 or 4 bytes, see below).
 4-7    | Value      | Response data for some operations
 8..n   | Data       | Variable length data payload. Length indicated by "Size" field. 
+
+### Status bytes
 
 The final bytes of the Data payload indicate command status:
 
@@ -53,7 +55,7 @@ Byte   | Name       | Comment
 Size-2 | Status     | Status flag, success (`0`) or failure (`1`)
 Size-1 | Error      | If Status is 1, this indicates the type of error.
 
-For ESP32 ROM the final four bytes are used, but only the first two bytes contain status information:
+For ESP32 ROM (only, not software stub) the final four bytes are used, but only the first two bytes contain status information:
 
 Byte   | Name       | Comment
 -------|------------|------------------------------------
