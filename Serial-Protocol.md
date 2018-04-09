@@ -41,7 +41,7 @@ Byte   | Name       | Comment
 0      | Direction  | Always `0x01` for responses
 1      | Command    | Same value as Command identifier in the request packet that trigged the response
 2-3    | Size       | Size of data field. At least the length of the [status bytes](#status-bytes) (2 or 4 bytes, see below).
-4-7    | Value      | Response data for some operations
+4-7    | Value      | Response value used by READ_REG command (see below). Zero otherwise.
 8..n   | Data       | Variable length data payload. Length indicated by "Size" field. 
 
 ### Status bytes
