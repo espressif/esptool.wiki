@@ -85,19 +85,19 @@ Byte   | Name        | Description                 | Input Data                 
 `0x09` | WRITE_REG   | Write 32-bit memory address | Four 32-bit words: address, value, mask and delay (in microseconds) |
 `0x0a` | READ_REG    | Read 32-bit memory address  | Address as 32-bit word | Read data as 32-bit word in `value` field
 
-### ESP32 ROM Loader (and ESP8266 with software flasher stub)
+### Supported by software loader and ESP32 ROM Loader
 
 Byte   | Name                | Description                 | Input Data     | Output Data
 -------|---------------------|-----------------------------|-----------|-------------
-`0x0b` | SPI_SET_PARAMS   | Configure SPI flash   | Six 32-bit words: id, total size in bytes, block size, sector size, page size, status mask. All except total size have hardcoded values.   |
-`0x0d` | SPI_ATTACH       | Attach SPI flash | 32-bit word: Zero for normal SPI flash, other values to configure HSPI. Additional 4 bytes (zeroes) for ESP32 ROM loader only.
+`0x0b` | SPI_SET_PARAMS   | Configure SPI flash   | Six 32-bit words: id, total size in bytes, block size, sector size, page size, status mask. All except total size have hardcoded values, see [flash_set_parameters function in esptool.py](https://github.com/espressif/esptool/blob/da31d9d7a1bb496995f8e30a6be259689948e43e/esptool.py#L655).   |
+`0x0d` | SPI_ATTACH       | Attach SPI flash | 32-bit word: Zero for normal SPI flash, other values to configure custom pin mappings or HSPI. See [SpiConnectionAction](https://github.com/espressif/esptool/blob/da31d9d7a1bb496995f8e30a6be259689948e43e/esptool.py#L2464) in esptool.py for details of how this value can be set. A second 32-bit word (should be `0`) is passed to ESP32 ROM loader only.
 `0x0f` | CHANGE_BAUDRATE  | Change Baud rate | Two 32-bit words: new baud rate, `0`
 `0x10` | FLASH_DEFL_BEGIN | Begin compressed flash download | Four 32-bit words: uncompressed size, number of data packets, data packet size, flash offset.<br>With stub loader the uncompressed size is exact byte count to be written, whereas on ROM bootloader it is rounded up to flash erase block size.
 `0x11` | FLASH_DEFL_DATA  | Compressed flash download data  | Four 32-bit words: data size, sequence number, `0`, `0`, then data. Uses [Checksum](#checksum).   | Error code `0xC1` on checksum error.
 `0x12` | FLASH_DEFL_END   | End compressed flash download   | One 32-bit word: `0` to reboot, `1` to stay in loader.
 `0x13` | SPI_FLASH_MD5    | Calculate MD5 of flash region   | Four 32-bit words: address, size, `0`, `0` | Body contains 16 raw bytes (stub loader) or 32 hex-coded ASCII (ROM loader) of calculated MD5
 
-### Commands exclusive to software stub loaders (ESP8266 & ESP32)
+### Supported by software loader only (ESP8266 & ESP32)
 
 ROM loaders will not recognise these commands.
 
