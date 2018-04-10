@@ -87,15 +87,15 @@ Byte   | Name        | Description                 | Input Data                 
 `0x06` | MEM_END     | [Finish RAM Download](#writing-data)         | Two 32-bit words: execute flag, entry point address |
 `0x07` | MEM_DATA    | [RAM Download Data](#writing-data)           | Four 32-bit words: data size, sequence number, `0`, `0`, then data. Uses [Checksum](#checksum). |
 `0x08` | SYNC        | [Sync Frame](#initial-synchronisation)       | 36 bytes: `0x07 0x07 0x12 0x20`, followed by 32 x `0x55` |
-`0x09` | WRITE_REG   | [Write 32-bit memory address](#32-bit-read-write) | Four 32-bit words: address, value, mask and delay (in microseconds) |
-`0x0a` | READ_REG    | [Read 32-bit memory address](#32-bit-read-write) | Address as 32-bit word | Read data as 32-bit word in `value` field.
+`0x09` | WRITE_REG   | [Write 32-bit memory address](#32-bit-readwrite) | Four 32-bit words: address, value, mask and delay (in microseconds) |
+`0x0a` | READ_REG    | [Read 32-bit memory address](#32-bit-readwrite) | Address as 32-bit word | Read data as 32-bit word in `value` field.
 
 ### Supported by software loader and ESP32 ROM Loader
 
 Byte   | Name                | Description                 | Input Data     | Output Data
 -------|---------------------|-----------------------------|-----------|-------------
-`0x0b` | SPI_SET_PARAMS   | [Configure SPI flash](#SPI-Set-Parameters)   | Six 32-bit words: id, total size in bytes, block size, sector size, page size, status mask.   |
-`0x0d` | SPI_ATTACH       | [Attach SPI flash](#SPI-attach-command) | 32-bit word: Zero for normal SPI flash. A second 32-bit word (should be `0`) is passed to ESP32 ROM loader only.
+`0x0b` | SPI_SET_PARAMS   | [Configure SPI flash](#spi-set-parameters)   | Six 32-bit words: id, total size in bytes, block size, sector size, page size, status mask.   |
+`0x0d` | SPI_ATTACH       | [Attach SPI flash](#spi-attach-command) | 32-bit word: Zero for normal SPI flash. A second 32-bit word (should be `0`) is passed to ESP32 ROM loader only.
 `0x0f` | CHANGE_BAUDRATE  | [Change Baud rate](#initial-synchronisation) | Two 32-bit words: new baud rate, `0`
 `0x10` | FLASH_DEFL_BEGIN | [Begin compressed flash download](#writing-data) | Four 32-bit words: uncompressed size, number of data packets, data packet size, flash offset.<br>With stub loader the uncompressed size is exact byte count to be written, whereas on ROM bootloader it is rounded up to flash erase block size.
 `0x11` | FLASH_DEFL_DATA  | [Compressed flash download data](#writing-data)  | Four 32-bit words: data size, sequence number, `0`, `0`, then data. Uses [Checksum](#checksum).   | Error code `0xC1` on checksum error.
