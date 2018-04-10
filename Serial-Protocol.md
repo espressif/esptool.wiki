@@ -126,7 +126,7 @@ Bytes  | Name                    | Format
 8-15   | 0                       | Two words of all zeroes, unused.
 16-    | "Data to write"         | Length given at beginning of payload.
 
-The checksum is only applied this final "data to write" section, not the first 16 bytes of data.
+The checksum is only applied to this final "data to write" section, not the first 16 bytes of data.
 
 To calculate checksum, start with seed value 0xEF and XOR each individual byte in the "data to write". The 8-bit result is stored in the checksum field of the packet header (as a little endian 32-bit value).
 
