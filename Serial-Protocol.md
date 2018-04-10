@@ -6,7 +6,7 @@ The UART bootloader runs on chip reset if certain strapping pins are set. See [E
 
 The ESP8266 & ESP32 ROM loader serial protocols are similar, although ESP32 adds some additional commands and some slightly different behaviour.
 
-By default, esptool.py uploads a software "stub loader" to both chips. The stub loader then replaces the ROM loader for all future interactions. This standardizes much of the behaviour. Pass `--no-stub` to esptool.py in order to disable the stub loader.
+By default, esptool.py uploads a stub "software loader" to the IRAM of the chip. The software loader then replaces the ROM loader for all future interactions. This standardizes much of the behaviour. Pass `--no-stub` to esptool.py in order to disable the software stub loader.
 
 # Packet Description
 
@@ -48,14 +48,14 @@ Byte   | Name       | Comment
 
 The final bytes of the Data payload indicate command status:
 
-For ESP8266 the final two bytes indicate status (most commands return at least a two byte Data payload):
+For software loaders and ESP8266 ROM loader the final two bytes indicate status (most commands return at least a two byte Data payload):
 
 Byte   | Name       | Comment
 -------|------------|------------------------------------
 Size-2 | Status     | Status flag, success (`0`) or failure (`1`)
 Size-1 | Error      | If Status is 1, this indicates the type of error.
 
-For ESP32 ROM (only, not software stub) the final four bytes are used, but only the first two bytes contain status information:
+For ESP32 ROM (only, not the software loader) the final four bytes are used, but only the first two bytes contain status information:
 
 Byte   | Name       | Comment
 -------|------------|------------------------------------
@@ -64,13 +64,18 @@ Size-3 | Error      | If Status 1, this indicates the type of error.
 Size-2 | Reserved   |
 Size-1 | Reserved   |
 
-If the software stub loader is used, the status response is always 2 bytes for both ESP8266 & ESP32. The software stub loader uses different Error codes to the ROM loaders ([see here for a list](https://github.com/espressif/esptool/blob/master/flasher_stub/stub_flasher.h#L95)).
+### Software Loader Status & Error
+
+If the software loader is used:
+
+* The status response is always 2 bytes regardless of chip type.
+* The Error codes are different to the ROM loaders ([see here for a list](https://github.com/espressif/esptool/blob/master/flasher_stub/stub_flasher.h#L95)).
 
 After sending a command, the host should continue to read response packets until one is received where the Command field matches the request's Command field, or a timeout is exceeded.
 
 ## Command Opcodes
 
-### Supported by ESP8266 & ESP32 ROM loaders
+### Supported by software loader and ROM loaders
 
 
 Byte   | Name        | Description                 | Input Data                                | Output Data
@@ -114,7 +119,7 @@ The checksum field is ignored (can be zero) for all comands except for MEM_DATA,
 
 Each of the `_DATA` command packets has the same "data payload" format:
 
-Bytes  | Name                    | Format  
+Bytes  | Name                    | Format
 -------|-------------------------|-----------------------------
 0-3    | "Data to write" length  | Little endian 32-bit word.
 4-7    | Sequence number         | Little endian 32-bit word.
@@ -135,13 +140,13 @@ Note: Because this checksum is not adequate to ensure valid data, the SPI_FLASH_
 
 * The host should wait until it sees a valid response to a SYNC command, indicating the ESP chip is correctly communicating.
 
-* esptool.py then (by default) uses the "RAM Download" sequence to upload flasher stub code to IRAM of the chip. The MEM_END command contains the entry-point address to run the stub loader. The stub loader then sends a custom SLIP packet of the sequence OHAI (`0xC0 0x4F 0x48 0x41 0x49 0xC0`), indicating that it is now running. This is the only unsolicited packet ever sent by the ESP. If the `--no-stub` argument is supplied to esptool.py, this entire step is skipped.
+* esptool.py then (by default) uses the "RAM Download" sequence to upload software stub loader code to IRAM of the chip. The MEM_END command contains the entry-point address to run the software loader. The software loader then sends a custom SLIP packet of the sequence OHAI (`0xC0 0x4F 0x48 0x41 0x49 0xC0`), indicating that it is now running. This is the only unsolicited packet ever sent by the ESP. If the `--no-stub` argument is supplied to esptool.py, this entire step is skipped.
 
 * esptool.py then uses READ_REG commands to read various addresses on the chip, to identify chip subtype, revision, etc.
 
-* For commands which need to use the flash, the ESP32 ROM loader requires (and stub loader on both chips supports) the SPI_ATTACH and SPI_SET_PARAMS commands. See [SPI Configuration Commands](#spi-configuration-commands).
+* For commands which need to use the flash, the ESP32 ROM loader requires (and software loader on both chips support) the SPI_ATTACH and SPI_SET_PARAMS commands. See [SPI Configuration Commands](#spi-configuration-commands).
 
-* For stub loader and/or ESP32 ROM loader, the host can send a CHANGE_BAUD command to set the baud rate to an explicit value. Compared to auto-detecting during the SYNC pulse, this can be more reliable for setting very high baud rate. esptool.py tries to sync at (maximum) 115200bps and then sends this command to go to a higher baud rate, if requested.
+* For software loader and/or ESP32 ROM loader, the host can send a CHANGE_BAUD command to set the baud rate to an explicit value. Compared to auto-detecting during the SYNC pulse, this can be more reliable for setting very high baud rate. esptool.py tries to sync at (maximum) 115200bps and then sends this command to go to a higher baud rate, if requested.
 
 ## Writing Data (RAM Download, Flash Download, Compressed Flash Download)
 
@@ -157,7 +162,7 @@ All three of these sequences follow a similar pattern:
 
 ### Erase Size Bug
 
-On ESP8266 ROM loader (non-stub) only, there is a bug in the interpretation of the FLASH_BEGIN "erase size" parameter. Consult the `ESP8266ROM.get_erase_size()` function in esptool.py for the algorithm which works around this bug and provides the correct erase size parameter to send to the ESP8266.
+On ESP8266 ROM loader only (not software loader), there is a bug in the interpretation of the FLASH_BEGIN "erase size" parameter. Consult the `ESP8266ROM.get_erase_size()` function in esptool.py for the algorithm which works around this bug and provides the correct erase size parameter to send to the ESP8266.
 
 This workaround is not needed on ESP32, or if the ESP8266 is running the software loader.
 
@@ -167,7 +172,7 @@ The 8-bit checksum used in the upload protocol is not sufficient to ensure valid
 
 The SPI_FLASH_MD5 command passes the start address in flash and the size of data to calculate. The MD5 value is returned in the response payload, before the status bytes.
 
-Note that the ESP32 ROM code returns the md5sum as 32 hex encoded ASCII bytes, whereas the stub loader returns the md5sum as 16 raw data bytes.
+Note that the ESP32 ROM loader returns the md5sum as 32 hex encoded ASCII bytes, whereas the software loader returns the md5sum as 16 raw data bytes.
 
 ## SPI Configuration Commands
 
@@ -175,7 +180,7 @@ Note that the ESP32 ROM code returns the md5sum as 32 hex encoded ASCII bytes, w
 
 The SPI_ATTACH command enables the SPI flash interface. It takes a 32-bit data payload which is used to determine which SPI peripheral and pins should be used to connect to SPI flash.
 
-On the ESP8266 stub loader sending this command before interacting with SPI flash is optional, on ESP32 it is required. On ESP8266 ROM loader this command is not supported (SPI flash is enabled when the FLASH_BEGIN command is sent).
+On the ESP8266 software loader sending this command before interacting with SPI flash is optional, on ESP32 it is required. On ESP8266 ROM loader this command is not supported (SPI flash is enabled when the FLASH_BEGIN command is sent).
 
 Value          | Meaning
 -------------- | ------------------------------------
@@ -197,16 +202,16 @@ These commands can be used to manipulate peripherals in arbitrary ways. For exam
 
 ## Reading Flash
 
-The software stub loader implements a READ_FLASH command. This command behaves differently to other commands:
+The software loader implements a READ_FLASH command. This command behaves differently to other commands:
 
 * The host sends the READ_FLASH command and the data payload contains the offset, read size, size of each individual packet of data, and the maximum number of "un-acknowledged" data packets which can be in flight at one time.
-* The stub loader will send a standard response packet, with no additional data payload.
-* Now the stub loader will start sending SLIP packets with raw data (of the size requested in the command). There is no metadata included with these SLIP packets.
+* The software loader will send a standard response packet, with no additional data payload.
+* Now the software loader will start sending SLIP packets with raw data (of the size requested in the command). There is no metadata included with these SLIP packets.
 * After each SLIP packet is received, the host should send back a 4 byte raw SLIP acknowledgement packet with the count of packets which have been received. There is no header or other metadata included with these SLIP packets.
-* The stub loader may send up to a maximum number (specified by the host in the READ_FLASH commands) of data packets before waiting for the first acknowledgement packet. No more than this "max in flight" limit can be un-acknowledged at any one time.
-* After all data packets are acknowledged received, the stub loader sends a 16 byte MD5 digest of all the data which was read from flash. This is also sent as a raw SLIP packet, with no metadata.
+* The software loader may send up to a maximum number (specified by the host in the READ_FLASH commands) of data packets before waiting for the first acknowledgement packet. No more than this "max in flight" limit can be un-acknowledged at any one time.
+* After all data packets are acknowledged received, the software loader sends a 16 byte MD5 digest of all the data which was read from flash. This is also sent as a raw SLIP packet, with no metadata.
 
-After the read flash process is complete, the stub loader goes back to normal command/response operation.
+After the read flash process is complete, the software loader goes back to normal command/response operation.
 
 # Tracing esptool.py serial communications
 
@@ -239,6 +244,6 @@ b'c0000a0400000000000ca00160c0'
 
 (Note the backtick character near the end of the Python string above is printed as hexadecimal 60.)
 
-**IMPORTANT**: If you don't plan to use the esptool.py software stub loader, pass `--no-stub --trace` to see interactions with the chip's built-in ROM loader only.
+**IMPORTANT**: If you don't plan to use the esptool.py software loader, pass `--no-stub --trace` to see interactions with the chip's built-in ROM loader only.
 
 In addition to this trace feature, most operating systems have "system call trace" or "port trace" features which can be used to dump serial interactions.
