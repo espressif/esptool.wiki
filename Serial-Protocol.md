@@ -192,9 +192,23 @@ Value          | Meaning
 -------------- | ------------------------------------
 0              | Default SPI flash interface
 1              | HSPI interface
-(other values) | (ESP32 only) Packed 6-bit values, from MSB: HD pin, Q pin, D pin, HD pin, CS pin, CLK pin. Same format used in ESP32 efuse.
+(other values) | (ESP32 only) Pin numbers as 6-bit values, packed into a 30-bit value. Order (from MSB): HD pin, Q pin, D pin, CS pin, CLK pin.
+
+
+#### ESP32 Only Details
+
+(The following only apply to ESP32.)
+
+The "Default SPI flash interface" uses pins configured via the `SPI_PAD_CONFIG_xxx` efuses (if unset, these efuses are all zero and the default SPI flash pins given in the datasheet are used.)
+
+When writing the values of each pin as 6-bit numbers packed into the data word, each 6-bit value uses the following representation:
+* Pin numbers 0 through 30 are represented as themselves.
+* Pin numbers 32 & 33 are represented as values 30 & 31.
+* It is not possible to represent pins 30 & 31 or pins higher than 33.
+This is the same 6-bit representation used by the `SPI_PAD_CONFIG_xxx` efuses.
 
 On ESP32 ROM loader only, there is an additional 4 bytes in the data payload of this command. These bytes should all be set to zero.
+
 
 ### SPI Set Parameters
 
