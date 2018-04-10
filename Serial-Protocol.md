@@ -6,7 +6,7 @@ The UART bootloader runs on chip reset if certain strapping pins are set. See [E
 
 The ESP8266 & ESP32 ROM loader serial protocols are similar, although ESP32 adds some additional commands and some slightly different behaviour.
 
-By default, esptool.py uploads a software "stub loader" to both chips. The stub loader then replace sthe ROM loader for all future interactions. This standardizes much of the behaviour. Pass `--no-stub` to esptool.py in order to disable the stub loader.
+By default, esptool.py uploads a software "stub loader" to both chips. The stub loader then replaces the ROM loader for all future interactions. This standardizes much of the behaviour. Pass `--no-stub` to esptool.py in order to disable the stub loader.
 
 # Packet Description
 
