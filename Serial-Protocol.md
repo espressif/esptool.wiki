@@ -80,27 +80,27 @@ After sending a command, the host should continue to read response packets until
 
 Byte   | Name        | Description                 | Input Data                                | Output Data
 -------|-------------|-----------------------------|-------------------------------------------|-------------
-`0x02` | FLASH_BEGIN | Begin Flash Download        | Four 32-bit words: size to erase, number of data packets, data size in one packet, flash offset. |
-`0x03` | FLASH_DATA  | Flash Download Data         | Four 32-bit words: data size, sequence number, `0`, `0`, then data. Uses [Checksum](#checksum). |
-`0x04` | FLASH_END   | Finish Flash Download       | One 32-bit word: `0` to reboot, `1` to stay in loader.
-`0x05` | MEM_BEGIN   | Begin RAM Download Start    | total size, number of data packets, data size in one packet, memory offset |
-`0x06` | MEM_END     | Finish RAM Download         | Two 32-bit words: execute flag, entry point address |
-`0x07` | MEM_DATA    | RAM Download Data           | Four 32-bit words: data size, sequence number, `0`, `0`, then data. Uses [Checksum](#checksum). |
-`0x08` | SYNC        | Sync Frame                  | 36 bytes: `0x07 0x07 0x12 0x20`, followed by 32 x `0x55` |
-`0x09` | WRITE_REG   | Write 32-bit memory address | Four 32-bit words: address, value, mask and delay (in microseconds) |
-`0x0a` | READ_REG    | Read 32-bit memory address  | Address as 32-bit word | Read data as 32-bit word in `value` field
+`0x02` | FLASH_BEGIN | [Begin Flash Download](#writing-data)        | Four 32-bit words: size to erase, number of data packets, data size in one packet, flash offset. |
+`0x03` | FLASH_DATA  | [Flash Download Data](#writing-data) | Four 32-bit words: data size, sequence number, `0`, `0`, then data. Uses [Checksum](#checksum). |
+`0x04` | FLASH_END   | [Finish Flash Download](#writing-data) | One 32-bit word: `0` to reboot, `1` to stay in loader.
+`0x05` | MEM_BEGIN   | [Begin RAM Download Start](#writing-data)    | total size, number of data packets, data size in one packet, memory offset |
+`0x06` | MEM_END     | [Finish RAM Download](#writing-data)         | Two 32-bit words: execute flag, entry point address |
+`0x07` | MEM_DATA    | [RAM Download Data](#writing-data)           | Four 32-bit words: data size, sequence number, `0`, `0`, then data. Uses [Checksum](#checksum). |
+`0x08` | SYNC        | [Sync Frame](#initial-synchronisation)       | 36 bytes: `0x07 0x07 0x12 0x20`, followed by 32 x `0x55` |
+`0x09` | WRITE_REG   | [Write 32-bit memory address](#32-bit-read-write) | Four 32-bit words: address, value, mask and delay (in microseconds) |
+`0x0a` | READ_REG    | [Read 32-bit memory address](#32-bit-read-write) | Address as 32-bit word | Read data as 32-bit word in `value` field.
 
 ### Supported by software loader and ESP32 ROM Loader
 
 Byte   | Name                | Description                 | Input Data     | Output Data
 -------|---------------------|-----------------------------|-----------|-------------
-`0x0b` | SPI_SET_PARAMS   | Configure SPI flash   | Six 32-bit words: id, total size in bytes, block size, sector size, page size, status mask. All except total size have hardcoded values, see [flash_set_parameters function in esptool.py](https://github.com/espressif/esptool/blob/da31d9d7a1bb496995f8e30a6be259689948e43e/esptool.py#L655).   |
-`0x0d` | SPI_ATTACH       | Attach SPI flash | 32-bit word: Zero for normal SPI flash, other values to configure custom pin mappings or HSPI. See [SpiConnectionAction](https://github.com/espressif/esptool/blob/da31d9d7a1bb496995f8e30a6be259689948e43e/esptool.py#L2464) in esptool.py for details of how this value can be set. A second 32-bit word (should be `0`) is passed to ESP32 ROM loader only.
-`0x0f` | CHANGE_BAUDRATE  | Change Baud rate | Two 32-bit words: new baud rate, `0`
-`0x10` | FLASH_DEFL_BEGIN | Begin compressed flash download | Four 32-bit words: uncompressed size, number of data packets, data packet size, flash offset.<br>With stub loader the uncompressed size is exact byte count to be written, whereas on ROM bootloader it is rounded up to flash erase block size.
-`0x11` | FLASH_DEFL_DATA  | Compressed flash download data  | Four 32-bit words: data size, sequence number, `0`, `0`, then data. Uses [Checksum](#checksum).   | Error code `0xC1` on checksum error.
-`0x12` | FLASH_DEFL_END   | End compressed flash download   | One 32-bit word: `0` to reboot, `1` to stay in loader.
-`0x13` | SPI_FLASH_MD5    | Calculate MD5 of flash region   | Four 32-bit words: address, size, `0`, `0` | Body contains 16 raw bytes (stub loader) or 32 hex-coded ASCII (ROM loader) of calculated MD5
+`0x0b` | SPI_SET_PARAMS   | [Configure SPI flash](#SPI-Set-Parameters)   | Six 32-bit words: id, total size in bytes, block size, sector size, page size, status mask.   |
+`0x0d` | SPI_ATTACH       | [Attach SPI flash](#SPI-attach-command) | 32-bit word: Zero for normal SPI flash. A second 32-bit word (should be `0`) is passed to ESP32 ROM loader only.
+`0x0f` | CHANGE_BAUDRATE  | [Change Baud rate](#initial-synchronisation) | Two 32-bit words: new baud rate, `0`
+`0x10` | FLASH_DEFL_BEGIN | [Begin compressed flash download](#writing-data) | Four 32-bit words: uncompressed size, number of data packets, data packet size, flash offset.<br>With stub loader the uncompressed size is exact byte count to be written, whereas on ROM bootloader it is rounded up to flash erase block size.
+`0x11` | FLASH_DEFL_DATA  | [Compressed flash download data](#writing-data)  | Four 32-bit words: data size, sequence number, `0`, `0`, then data. Uses [Checksum](#checksum).   | Error code `0xC1` on checksum error.
+`0x12` | FLASH_DEFL_END   | [End compressed flash download](#writing-data)   | One 32-bit word: `0` to reboot, `1` to stay in loader.
+`0x13` | SPI_FLASH_MD5    | [Calculate MD5 of flash region](#verifying-uploaded-data)   | Four 32-bit words: address, size, `0`, `0` | Body contains 16 raw bytes (stub loader) or 32 hex-coded ASCII (ROM loader) of calculated MD5
 
 ### Supported by software loader only (ESP8266 & ESP32)
 
@@ -110,7 +110,7 @@ Byte   | Name         | Descripton                    | Input     | Output
 -------|--------------|------------------|---------------|------------------------
 `0xd0` | ERASE_FLASH  | Erase entire flash chip     |  |
 `0xd1` | ERASE_REGION | Erase flash region     | Two 32-bit words: flash offset to erase, erase size in bytes. Both must be multiples of flash sector size. |
-`0xd2` | READ_FLASH   | Read flash             | Four 32-bit words: flash offset, read length, flash sector size, read packet size, maximum number of un-acked packets | Sent in subsequent SLIP packets, see [Reading Flash](#reading-flash)
+`0xd2` | READ_FLASH   | [Read flash](#reading-flash)  | Four 32-bit words: flash offset, read length, flash sector size, read packet size, maximum number of un-acked packets |
 `0xd3` | RUN_USER_CODE| Exits loader and runs user code  | |
 
 ### Checksum
@@ -148,7 +148,9 @@ Note: Because this checksum is not adequate to ensure valid data, the SPI_FLASH_
 
 * For software loader and/or ESP32 ROM loader, the host can send a CHANGE_BAUD command to set the baud rate to an explicit value. Compared to auto-detecting during the SYNC pulse, this can be more reliable for setting very high baud rate. esptool.py tries to sync at (maximum) 115200bps and then sends this command to go to a higher baud rate, if requested.
 
-## Writing Data (RAM Download, Flash Download, Compressed Flash Download)
+## Writing Data
+
+(Includes RAM Download, Flash Download, Compressed Flash Download.)
 
 * RAM Download (MEM_BEGIN, MEM_DATA, MEM_END) loads data into the ESP chip memory space and (optionally) executes it.
 * Flash Download (FLASH_BEGIN, FLASH_DATA, FLASH_END) flashes data into the ESP SPI flash.
@@ -159,6 +161,10 @@ All three of these sequences follow a similar pattern:
 * A _BEGIN command (FLASH_BEGIN, etc) is sent which contains basic parameters for the flash erase size, start address to write to, etc. The uploader also needs to specify how many "blocks" of data (ie individual data packets) will be sent, and how big each packet is.
 * One or more _DATA commands (FLASH_DATA, etc) is sent where the data payload contains the actual data to write to flash/RAM. In the case of Compressed Flash Downloads, the data is compressed using the gzip deflate algorithm. The number of _DATA commands is specified in the _BEGIN command, as is the size of each _DATA payload. The last data block should be padded to the block size with 0xFF bytes.
 * An _END command (FLASH_END, etc) is sent to finish the download and optionally reset the chip (or jump to an address in RAM, in the case of MEM_END).
+
+It's not necessary to send flash erase commands before sending commands to write to flash, etc. The ROM loaders erase the to-be-written region in response to the FLASH*_BEGIN command. The software loaders do just-in-time erasing as they write data, to maximise overall flashing performance (each block of data is read into RAM via serial while the previous block is simultaneously being written to flash, and 4KB and 64KB erases are done as needed before writing to flash).
+
+The block size chosen should be small enough to fit into RAM of the device. esptool.py uses 16KB which gives good performance when used with the stub loader.
 
 ### Erase Size Bug
 
@@ -194,9 +200,11 @@ On ESP32 ROM loader only, there is an additional 4 bytes in the data payload of 
 
 The SPI_SET_PARAMS command sets some parameters of the attached SPI flash chip (sizes, etc). This command is not supported by the ESP8266 ROM loader.
 
+All the values which are passed except total size are hardcoded, and most are not used when writing to flash. See [flash_set_parameters function](https://github.com/espressif/esptool/blob/da31d9d7a1bb496995f8e30a6be259689948e43e/esptool.py#L655) in esptool.py for the values which it sends.
+
 ## 32-bit Read/Write
 
-The 32-bit read/write commands (REG_READ, REG_WRITE) allow word-oriented reading and writing of memory and register data.
+The 32-bit read/write commands (READ_REG, WRITE_REG) allow word-oriented reading and writing of memory and register data.
 
 These commands can be used to manipulate peripherals in arbitrary ways. For example, the esptool.py "flash id" functionality is implemented by manipulating the SPI peripheral registers to send a JEDEC flash ID command to the flash chip and read the response.
 
