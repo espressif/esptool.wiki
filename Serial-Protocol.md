@@ -122,7 +122,7 @@ Each of the `_DATA` command packets has the same "data payload" format:
 Bytes  | Name                    | Format
 -------|-------------------------|-----------------------------
 0-3    | "Data to write" length  | Little endian 32-bit word.
-4-7    | Sequence number         | Little endian 32-bit word.
+4-7    | Sequence number         | Little endian 32-bit word.  The sequence numbers are 0 based.
 8-15   | 0                       | Two words of all zeroes, unused.
 16-    | "Data to write"         | Length given at beginning of payload.
 
