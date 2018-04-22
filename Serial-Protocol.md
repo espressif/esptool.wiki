@@ -96,7 +96,7 @@ Byte   | Name                | Description                 | Input Data     | Ou
 -------|---------------------|-----------------------------|-----------|-------------
 `0x0b` | SPI_SET_PARAMS   | [Configure SPI flash](#spi-set-parameters)   | Six 32-bit words: id, total size in bytes, block size, sector size, page size, status mask.   |
 `0x0d` | SPI_ATTACH       | [Attach SPI flash](#spi-attach-command) | 32-bit word: Zero for normal SPI flash. A second 32-bit word (should be `0`) is passed to ESP32 ROM loader only.
-`0x0f` | CHANGE_BAUDRATE  | [Change Baud rate](#initial-synchronisation) | Two 32-bit words: new baud rate, `0`
+`0x0f` | CHANGE_BAUDRATE  | [Change Baud rate](#initial-synchronisation) | Two 32-bit words: new baud rate, `0` if we are talking to the ROM flasher or the current/old baud rate if we are talking to the software stub flasher.
 `0x10` | FLASH_DEFL_BEGIN | [Begin compressed flash download](#writing-data) | Four 32-bit words: uncompressed size, number of data packets, data packet size, flash offset.<br>With stub loader the uncompressed size is exact byte count to be written, whereas on ROM bootloader it is rounded up to flash erase block size.
 `0x11` | FLASH_DEFL_DATA  | [Compressed flash download data](#writing-data)  | Four 32-bit words: data size, sequence number, `0`, `0`, then data. Uses [Checksum](#checksum).   | Error code `0xC1` on checksum error.
 `0x12` | FLASH_DEFL_END   | [End compressed flash download](#writing-data)   | One 32-bit word: `0` to reboot, `1` to stay in loader.
