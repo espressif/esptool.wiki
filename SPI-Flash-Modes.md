@@ -23,7 +23,7 @@ In general, choose the fastest option for flash_mode that works with your device
 
 A traditional "single" SPI (Serial Peripheral Interface) bus uses 4 pins for communication:
 
-* Clock (MOSI)
+* Clock (CLK)
 * Master Out Slave In (MOSI)
 * Master In Slave Out (MISO)
 * Chip Select (CS)
