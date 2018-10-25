@@ -64,12 +64,21 @@ Size-3 | Error      | If Status 1, this indicates the type of error.
 Size-2 | Reserved   |
 Size-1 | Reserved   |
 
+### ROM Loader Error Codes
+
+The ROM loader sends the following error values
+
+* 0x05 - "Received message is invalid" (parameters or length field is invalid)
+* 0x06 - "Failed to act on received message"
+* 0x07 - "Invalid CRC in message"
+* 0x0b - "Deflate error" (ESP32 compressed uploads only)
+
 ### Software Loader Status & Error
 
 If the software loader is used:
 
 * The status response is always 2 bytes regardless of chip type.
-* The Error codes are different to the ROM loaders ([see here for a list](https://github.com/espressif/esptool/blob/master/flasher_stub/stub_flasher.h#L95)).
+* Stub loader error codes are entirely different to the ROM loader codes. They all take the form `0xC*`, or `0xFF` for "unimplemented command". ([Full list here](https://github.com/espressif/esptool/blob/master/flasher_stub/stub_flasher.h#L95)).
 
 After sending a command, the host should continue to read response packets until one is received where the Command field matches the request's Command field, or a timeout is exceeded.
 
