@@ -51,6 +51,8 @@ Note that some serial terminal programs (not esptool.py) will assert both RTS an
 
 Development boards (including all Espressif boards) usually use additional circuitry to avoid this problem - if both RTS and DTR are both asserted together, this doesn't reset the chip. Consult Espressif development board schematics for the specific details.
 
+(Some third party ESP32 development boards use an automatic reset circuit for EN & GPIO pins, but don't add a capacitor on the EN pin. This results in unreliable automatic reset, especially on Windows. Adding a 100nF (or higher) value capacitor between EN pin and GND may make automatic reset more reliable..)
+
 # Boot Mode Message
 
 After reset, the second line printed by the ESP32 ROM (at 115200bps) is a reset & boot mode message:
