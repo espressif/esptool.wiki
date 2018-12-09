@@ -19,24 +19,26 @@ The options `--port` and `--before` can be supplied, and are identical to the eq
 Output from the summary command will look like this:
 
 ```
-espefuse.py v2.0-beta1
-Connecting....
+espefuse.py v2.6-beta1
+Connecting........_____.
+EFUSE_NAME             Description = [Meaningful Value] [Readable/Writeable] (Hex Value)
+----------------------------------------------------------------------------------------
 Security fuses:
 FLASH_CRYPT_CNT        Flash encryption mode counter                     = 0 R/W (0x0)
 FLASH_CRYPT_CONFIG     Flash encryption config (key tweak bits)          = 0 R/W (0x0)
-CONSOLE_DEBUG_DISABLE  Disable ROM BASIC interpreter fallback            = 0 R/W (0x0)
+CONSOLE_DEBUG_DISABLE  Disable ROM BASIC interpreter fallback            = 1 R/W (0x1)
 ABS_DONE_0             secure boot enabled for bootloader                = 0 R/W (0x0)
 ABS_DONE_1             secure boot abstract 1 locked                     = 0 R/W (0x0)
 JTAG_DISABLE           Disable JTAG                                      = 0 R/W (0x0)
 DISABLE_DL_ENCRYPT     Disable flash encryption in UART bootloader       = 0 R/W (0x0)
 DISABLE_DL_DECRYPT     Disable flash decryption in UART bootloader       = 0 R/W (0x0)
 DISABLE_DL_CACHE       Disable flash cache in UART bootloader            = 0 R/W (0x0)
-BLK1                   Flash encryption key
-  = 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 R/W
-BLK2                   Secure boot key
-  = 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 R/W
-BLK3                   Variable Block 3
-  = 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 R/W
+BLK1                   Flash encryption key                              
+  = 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 R/W 
+BLK2                   Secure boot key                                   
+  = 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 R/W 
+BLK3                   Variable Block 3                                  
+  = 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 R/W 
 
 Efuse fuses:
 WR_DIS                 Efuse write disable mask                          = 0 R/W (0x0)
@@ -56,7 +58,17 @@ SPI_PAD_CONFIG_CS0     Override SD_CMD pad (GPIO11/SPICS0)               = 0 R/W
 DISABLE_SDIO_HOST      Disable SDIO host                                 = 0 R/W (0x0)
 
 Identity fuses:
-MAC                    MAC Address                                       = c4:xx:xx:xx:xx:xx R/W
+MAC                    MAC Address                                       
+  = 30:ae:a4:c3:86:94 (CRC 99 OK) R/W 
+CHIP_VER_REV1          Silicon Revision 1                                = 1 R/W (0x1)
+CHIP_VERSION           Reserved for future chip versions                 = 2 R/W (0x2)
+CHIP_PACKAGE           Chip package identifier                           = 1 R/W (0x1)
+
+Calibration fuses:
+BLK3_PART_RESERVE      BLOCK3 partially served for ADC calibration data  = 0 R/W (0x0)
+ADC_VREF               Voltage reference calibration                     = 1093 R/W (0x11)
+
+Flash voltage (VDD_SDIO) determined by GPIO12 on reset (High for 1.8V, Low/NC for 3.3V).
 ```
 
 On relatively new chip, most efuses are unburned (value 0).
