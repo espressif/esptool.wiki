@@ -16,3 +16,21 @@ tail 12
 chksum 0x46
 csum 0x46
 ```
+
+
+Boot ROM Log explanation:
+
+1） rst_cause：
+
+    1： power-on 
+    2： external-reset
+    4： hardware watchdog-reset
+
+2）The first parameter of boot_mode: 
+
+    1: ESP8266 is in UART-down mode (download FW into Flash) - eg. boot mode:(1,x)
+    3: ESP8266 is in Flash-boot mode - eg. boot mode:(3,x)
+
+If value of “chksum” == value of “csum”, it means flash has been read correctly during booting. 
+
+The rest of boot messages are used internally by Espressif and their meaning has not been disclosed so far
