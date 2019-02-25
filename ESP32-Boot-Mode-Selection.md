@@ -2,7 +2,7 @@
 
 Guide to selecting boot mode correctly on ESP32.
 
-This information can also be found in the [ESP32 Datasheet](http://espressif.com/en/support/download/documents), section 2.4 "Strapping Pins".
+Information about ESP32 strapping pins can also be found in the [ESP32 Datasheet](http://espressif.com/en/support/download/documents), section 2.4 "Strapping Pins".
 
 On many development boards with built-in USB/Serial, this is all done for you and `esptool.py` can automatically reset the board into bootloader mode. For other configurations or custom hardware, you will need to check the orientation of some "strapping pins" to get the correct boot mode:
 
@@ -80,6 +80,8 @@ A number of boot mode strings can be shown depending on which bits are set:
 * `DOWNLOAD_BOOT(UART0/UART1/SDIO_REI_REO_V2)` - ESP32 is in download flashing mode (suitable for esptool.py)
 * `SPI_FAST_FLASH_BOOT` - This is the normal SPI flash boot mode.
 * Other modes (including `HSPI_FLASH_BOOT`, `SPI_FLASH_BOOT`, `SDIO_REI_FEO_V1_BOOT`, `ATE_BOOT`) may be shown here. This indicates an unsupported boot mode has been selected. Consult the strapping pins shown above (in most cases, one of these modes is selected if GPIO2 has been pulled high when GPIO0 is low).
+
+Note: `GPIO_STRAP` register includes GPIO 4 but this pin is not used by any supported boot mode and be set high or low for all supported boot modes.
 
 ## Later Boot Messages
 
