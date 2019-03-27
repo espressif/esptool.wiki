@@ -81,7 +81,7 @@ A number of boot mode strings can be shown depending on which bits are set:
 * `SPI_FAST_FLASH_BOOT` - This is the normal SPI flash boot mode.
 * Other modes (including `HSPI_FLASH_BOOT`, `SPI_FLASH_BOOT`, `SDIO_REI_FEO_V1_BOOT`, `ATE_BOOT`) may be shown here. This indicates an unsupported boot mode has been selected. Consult the strapping pins shown above (in most cases, one of these modes is selected if GPIO2 has been pulled high when GPIO0 is low).
 
-Note: `GPIO_STRAP` register includes GPIO 4 but this pin is not used by any supported boot mode and be set high or low for all supported boot modes.
+Note: `GPIO_STRAP` register includes GPIO 4 but this pin is not used by any supported boot mode and be set either high or low for all supported boot modes.
 
 ## Later Boot Messages
 
@@ -94,9 +94,11 @@ flash read err, 1000
 ```
 This fatal error indicates that the bootloader tried to read the software bootloader header at address 0x1000 but failed to read valid data. Possible reasons for this include:
 
+* There isn't actually a bootloader at offset 0x1000 (maybe the bootloader was flashed to the wrong offset by mistake, or the flash has been erased and no bootloader has been flashed yet.)
 * Physical problem with the connection to the flash chip, or flash chip power.
 * Boot mode accidentally set to `HSPI_FLASH_BOOT`, which uses different SPI flash pins. Check GPIO2 (see above).
-* VDDSDIO has been enabled at 1.8V (due to MTDI/GPIO12, see above), but this flash chip requires 3.3V.
+* VDDSDIO has been enabled at 1.8V (due to MTDI/GPIO12, see above), but this flash chip requires 3.3V so it's browning out.
+* Flash encryption is enabled but the bootloader is plaintext. Alternatively, flash encryption is disabled but the bootloader is encrypted ciphertext.
 
 ### Software bootloader header info
 
