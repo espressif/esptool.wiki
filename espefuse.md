@@ -177,6 +177,8 @@ The efuse key blocks BLK1, BLK2 and BLK3 can all hold encryption keys. The `burn
 
 "flash_encryption" can be used as an alias for BLK1, and "secure_boot" can be used as an alias for BLK2.
 
+* The `burn_key` command should only be used for hardware flash encryption or secure boot keys. See [Burning non-key data](#burning-non-key-data) for a command that works for data read by software.
+
 ## Key Coding Scheme
 
 When the "None" coding scheme is in use, keys are 256-bits (32 bytes) long. When 3/4 Coding Scheme is in use (`CODING_SCHEME` efuse has value 1 not 0), keys are 192-bits (24 bytes) long and an additional 64 bits of error correction data are also written. espefuse.py v2.6 or newer is required to burn keys with 3/4 Coding Scheme. The key file must be the appropriate length for the coding scheme currently in use.
@@ -193,32 +195,43 @@ espefuse.py --port /dev/DONOTDOTHIS burn_key secure_boot keyfile.bin
 
 Normally, a key will only be burned if the efuse block has not been previously written to. The `--force-write-always` option can be used to ignore this and burn the key anyhow.
 
+Note that hardware flash encryption and secure boot require the key to be written to efuse registers in reverse byte order, compared to the order used by the AES algorithm on the host. `burn_key` automatically reverses the bytes when writing. For this reason, an unprotected key will read back in the reverse order to the `keyfile.bin` on the host.
+
 ## Confirmation
 
 The `--do-not-confirm` option can be used with `burn_key`, otherwise a manual confirmation step is required.
 
-# Burning non-key data
+## Limitations of the burn_key command
 
-The `burn_key` command can write to Efuse BLK1, BLK2, and BLK3 but it has some restrictions for general use:
+The `burn_key` command is only suitable for flash encryption and secure boot keys:
 
 * Complete block is always written. (This means 256-bits for "None" coding Scheme or 192-bits for 3/4 Coding Scheme).
-* The data is written in reverse byte order.
+* The data is written in reverse byte order for compatibility with encryption hardware (see [above](#unprotected-keys)).
 * By default, the data is read- and write-protected so it can only be used by hardware.
 
-In espefuse.py v2.6 or newer, a new command `burn_block_data` allows writing arbitrary data from a file to an efuse block, for software use.
+# Burning non-key data
 
-Example:
+The `burn_block_data` command allows writing arbitrary data from a file into an efuse block, for software use.
+
+This command is available in espefuse.py v2.6 and newer.
+
+## Example
+
+Write to Efuse BLK3 from binary file `device_id.bin`, starting at efuse byte offset 6:
 
 ```
 espefuse.py -p PORT burn_block_data --offset 6 BLK3 device_id.bin
 ```
 
 * Data is written to the Efuse block in normal byte order (treating the Efuse block as if it was an array of bytes).
-* Part of the Efuse block can be written at a time. The `--offset` argument allows writing at a byte offset in the Efuse block itself.
+* Part of the Efuse block can be written at a time. The `--offset` argument allows writing to a byte offset inside the Efuse block itself.
+* This command is not suitable for writing key data which will be used flash encryption or secure boot. Use [burn_key](#burning-a-key) for this.
 
-For "None" Coding Scheme, there are no restrictions on the range of bytes which can be written in the Efuse block.
+## burn_block_data restrictions
 
-For "3/4" Coding Scheme, the length of the data file and the offset must both be a multiple of 6 bytes.
+For "None" Coding Scheme, there are no restrictions on the range of bytes which can be written in the Efuse block (but any bit in efuse can only be set 0->1, never cleared 1->0).
+
+For "3/4" Coding Scheme, the length of the data file and the offset must both be a multiple of 6 bytes. Each 6 byte span can only be written one time.
 
 # SPI flash pins
 
