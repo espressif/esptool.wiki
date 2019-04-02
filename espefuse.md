@@ -213,12 +213,12 @@ Example:
 espefuse.py -p PORT burn_block_data --offset 6 BLK3 device_id.bin
 ```
 
-* Data is written to the Efuse block in normal byte order.
-* Part of the Efuse block can be written at a time. The `--offset` argument allows writing at an offset in the Efuse block itself.
+* Data is written to the Efuse block in normal byte order (treating the Efuse block as if it was an array of bytes).
+* Part of the Efuse block can be written at a time. The `--offset` argument allows writing at a byte offset in the Efuse block itself.
 
 For "None" Coding Scheme, there are no restrictions on the range of bytes which can be written in the Efuse block.
 
-For "3/4" Coding Scheme, the length of the data file and the offset must both be a multiple of 6.
+For "3/4" Coding Scheme, the length of the data file and the offset must both be a multiple of 6 bytes.
 
 # SPI flash pins
 
