@@ -193,9 +193,11 @@ By default, when an encryption key block is burned it is also read and write pro
 espefuse.py --port /dev/DONOTDOTHIS burn_key secure_boot keyfile.bin
 ```
 
-Normally, a key will only be burned if the efuse block has not been previously written to. The `--force-write-always` option can be used to ignore this and burn the key anyhow.
+Note that the hardware flash encryption and secure boot features require the key to be written to the efuse block in reversed byte order, compared to the order used by the AES algorithm on the host. `burn_key` automatically reverses the bytes when writing. For this reason, an unprotected key will read back in the reverse order to the `keyfile.bin` on the host.
 
-Note that hardware flash encryption and secure boot require the key to be written to efuse registers in reverse byte order, compared to the order used by the AES algorithm on the host. `burn_key` automatically reverses the bytes when writing. For this reason, an unprotected key will read back in the reverse order to the `keyfile.bin` on the host.
+## force-write-always
+
+Normally, a key will only be burned if the efuse block has not been previously written to. The `--force-write-always` option can be used to ignore this and try to burn the key anyhow. Note that this option is still limited by the efuse hardware - hardware doesn't allow any efuse bits to be cleared 1->0, and can't write anything to write protected efuse blocks.
 
 ## Confirmation
 
@@ -223,9 +225,9 @@ Write to Efuse BLK3 from binary file `device_id.bin`, starting at efuse byte off
 espefuse.py -p PORT burn_block_data --offset 6 BLK3 device_id.bin
 ```
 
-* Data is written to the Efuse block in normal byte order (treating the Efuse block as if it was an array of bytes).
+* Data is written to the Efuse block in normal byte order (treating the Efuse block as if it was an array of bytes). It can be read back in firmware from the efuse read registers, but these reads must be always be complete register words (4-byte aligned).
 * Part of the Efuse block can be written at a time. The `--offset` argument allows writing to a byte offset inside the Efuse block itself.
-* This command is not suitable for writing key data which will be used flash encryption or secure boot. Use [burn_key](#burning-a-key) for this.
+* This command is not suitable for writing key data which will be used by flash encryption or secure boot hardware. Use [burn_key](#burning-a-key) for this.
 
 ## burn_block_data restrictions
 
