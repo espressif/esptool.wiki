@@ -71,6 +71,9 @@ The ROM loader sends the following error values
 * 0x05 - "Received message is invalid" (parameters or length field is invalid)
 * 0x06 - "Failed to act on received message"
 * 0x07 - "Invalid CRC in message"
+* 0x08 - "flash write error" - after writing a block of data to flash, the ROM loader reads the value back and the 8-bit CRC is compared to the data read from flash. If they don't match, this error is returned.
+* 0x09 - "flash read error" - SPI read failed
+* 0x0a - "flash read length error" - SPI read request length is too long
 * 0x0b - "Deflate error" (ESP32 compressed uploads only)
 
 ### Software Loader Status & Error
