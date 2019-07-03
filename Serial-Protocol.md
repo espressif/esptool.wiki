@@ -236,7 +236,7 @@ These commands can be used to manipulate peripherals in arbitrary ways. For exam
 
 ## Reading Flash
 
-The software loader implements a READ_FLASH command. This command behaves differently to other commands:
+The software loader implements a READ_FLASH command. This command behaves differently to other commands, including the ROM loader's READ_FLASH command:
 
 * The host sends the READ_FLASH command and the data payload contains the offset, read size, size of each individual packet of data, and the maximum number of "un-acknowledged" data packets which can be in flight at one time.
 * The software loader will send a standard response packet, with no additional data payload.
@@ -247,6 +247,8 @@ The software loader implements a READ_FLASH command. This command behaves differ
 
 After the read flash process is complete, the software loader goes back to normal command/response operation.
 
+The ROM loader read flash command is more normal but also much slower to read data.
+
 # Tracing esptool.py serial communications
 
 esptool.py v2.2 and newer have a `--trace` option which can be supplied in the first group of arguments (before the command). This will dump all traffic sent and received via the serial port to the console.
@@ -254,30 +256,34 @@ esptool.py v2.2 and newer have a `--trace` option which can be supplied in the f
 Here is a sample extract, showing a READ_REG command and response:
 
 ```
-TRACE +0.000 command op=0x0a data len=4 wait_response=1 timeout=3.000 data=b'\x0c\xa0\x01`'
-TRACE +0.000 Write 14 bytes: b'\xc0\x00\n\x04\x00\x00\x00\x00\x00\x0c\xa0\x01`\xc0'
-TRACE +0.015 Read 1 bytes: b'\xc0'
-TRACE +0.000 Read 13 bytes: b'\x01\n\x04\x00\x00\x80\x00\x00\x00\x00\x00\x00\xc0'
-TRACE +0.000 Full packet: b'\x01\n\x04\x00\x00\x80\x00\x00\x00\x00\x00\x00'
+TRACE +0.000 command op=0x0a data len=4 wait_response=1 timeout=3.000 data=1400f43f
+TRACE +0.000 Write 14 bytes: c0000a0400000000001400f43fc0
+TRACE +0.005 Read 1 bytes: c0
+TRACE +0.000 Read 11 bytes: 010a0200620100000000c0
+TRACE +0.000 Received full packet: 010a0200620100000000
 ```
 
 The +X.XXX value is the time delta (in seconds) since the last trace line.
 
-Values are printed as Python (byte) strings. Non-ASCII hex bytes are encoded as \x00. Printable characters are printed as their ASCII equivalents. You can use Python to convert the entire string to its hexadecimal representation by copy/pasting, ie:
+Values are printed in hexadecimal. If more than 16 bytes is printed at one time, a split display is used with hexadecimal bytes on the left and ASCII on the right. Non-printable characters are represented as `.` in ASCII:
+
+For example, part of the initial synchronization sequence (lots of 0x55 bytes which are `U` in ASCII):
 
 ```
-$ python
-Python 3.6.4 (default, Jan  5 2018, 02:35:40)
-[GCC 7.2.1 20171224] on linux
-Type "help", "copyright", "credits" or "license" for more information.
->>> import binascii
->>> binascii.hexlify(b'\xc0\x00\n\x04\x00\x00\x00\x00\x00\x0c\xa0\x01`\xc0')
-b'c0000a0400000000000ca00160c0'
->>>
+TRACE +0.000 Write 46 bytes: 
+    c000082400000000 0007071220555555 | ...$........ UUU
+    5555555555555555 5555555555555555 | UUUUUUUUUUUUUUUU
+    5555555555555555 5555555555c0     | UUUUUUUUUUUUU.
+TRACE +0.011 Read 1 bytes: c0
+TRACE +0.000 Read 63 bytes: 
+    0108040007122055 00000000c0c00108 | ...... U........
+    0400071220550000 0000c0c001080400 | .... U..........
+    0712205500000000 c0c0010804000712 | .. U............
+    205500000000c0c0 01080400071220   |  U............ 
+TRACE +0.000 Received full packet: 010804000712205500000000
+TRACE +0.000 Received full packet: 010804000712205500000000
 ```
 
-(Note the backtick character near the end of the Python string above is printed as hexadecimal 60.)
-
-**IMPORTANT**: If you don't plan to use the esptool.py software loader, pass `--no-stub --trace` to see interactions with the chip's built-in ROM loader only.
+**IMPORTANT**: If you don't plan to use the esptool.py software loader, pass `--no-stub --trace` to see interactions with the chip's built-in ROM loader only. Otherwise, the trace will show the full binary upload of the loader.
 
 In addition to this trace feature, most operating systems have "system call trace" or "port trace" features which can be used to dump serial interactions.
