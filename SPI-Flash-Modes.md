@@ -65,7 +65,7 @@ It is usually one of the following reasons:
 * The SPI flash chip does not support quad modes. Look up the flash chip datasheet to see which modes it supports. You can identify the flash chip visually, or by using the [esptool.py flash_id](https://github.com/espressif/esptool#read-spi-flash-id) command.
 * Quad mode is not enabled correctly for this chip model. SPI flash is not a standard, so every manufacturer implements their chip differently. Most flash chips require certain commands to be sent in order to enable Quad SPI modes, and these commands vary. For ESP8266 & ESP32, this often means that the chip first boots in a Dual SPI mode and then software (bootloader for ESP32 or SDK for ESP8266) detects the chip type and tries to enable Quad SPI mode. If the particular chip model is not supported by the software then it won't be able to enter quad mode.
 
-## Why does qout/dout mode work but qio/dout mode doesn't work?
+## Why does qout/dout mode work but qio/dio mode doesn't work?
 
 Some SPI flash chip models only support the "Dual Output Fast Read" and/or "Quad Output Fast Read" commands, not their Dual I/O & Quad I/O equivalents.
 
