@@ -267,15 +267,17 @@ The +X.XXX value is the time delta (in seconds) since the last trace line.
 
 Values are printed in hexadecimal. If more than 16 bytes is printed at one time, a split display is used with hexadecimal bytes on the left and ASCII on the right. Non-printable characters are represented as `.` in ASCII:
 
-For example, part of the initial synchronization sequence (lots of 0x55 bytes which are `U` in ASCII):
+Note that multiple protocol layers are represented in the logs. The "Write X bytes" lines show exactly which bytes are being sent "over the wire", including SLIP framing. Similarly the "Read X bytes" lines show what bytes are being read over the wire, including any SLIP framing. Once a full SLIP packet is read, the same bytes - as a SLIP payload with any escaping removed - appear in the "Received full packet" log lines.
+
+Here is a second example showing part of the initial synchronization sequence (lots of 0x55 bytes which are `U` in ASCII):
 
 ```
-TRACE +0.000 Write 46 bytes: 
+TRACE +0.000 Write 46 bytes:
     c000082400000000 0007071220555555 | ...$........ UUU
     5555555555555555 5555555555555555 | UUUUUUUUUUUUUUUU
     5555555555555555 5555555555c0     | UUUUUUUUUUUUU.
 TRACE +0.011 Read 1 bytes: c0
-TRACE +0.000 Read 63 bytes: 
+TRACE +0.000 Read 63 bytes:
     0108040007122055 00000000c0c00108 | ...... U........
     0400071220550000 0000c0c001080400 | .... U..........
     0712205500000000 c0c0010804000712 | .. U............
