@@ -18,7 +18,7 @@ The host computer sends a SLIP encoded command request to the ESP chip. The ESP 
 
 The bootloader protocol uses [SLIP](http://en.wikipedia.org/wiki/SLIP) packet framing for data transmissions in both directions.
 
-Each SLIP packet begins and ends with `0xC0`. Within the packet, all occurrences of `0xC0` and `0xDB` are replaced with `0xDB 0xDC` and `0xDB 0xDD`, respectively.
+Each SLIP packet begins and ends with `0xC0`. Within the packet, all occurrences of `0xC0` and `0xDB` are replaced with `0xDB 0xDC` and `0xDB 0xDD`, respectively.  The replacing is to be done **after** the checksum and lengths are calculated, so the packet length may be longer than the `size` field below.
 
 ## Command
 
