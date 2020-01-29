@@ -8,6 +8,8 @@ The ESP8266 & ESP32 ROM loader serial protocols are similar, although ESP32 adds
 
 By default, esptool.py uploads a stub "software loader" to the IRAM of the chip. The software loader then replaces the ROM loader for all future interactions. This standardizes much of the behaviour. Pass `--no-stub` to esptool.py in order to disable the software stub loader.
 
+An open source library to implement MCU-to-MCU serial flashing (no esptool.py required) is available at https://github.com/espressif/esp-serial-flasher
+
 # Packet Description
 
 ## Overview
