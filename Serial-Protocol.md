@@ -9,7 +9,6 @@ The ESP8266 & ESP32 ROM loader serial protocols are similar, although ESP32 adds
 By default, esptool.py uploads a stub "software loader" to the IRAM of the chip. The software loader then replaces the ROM loader for all future interactions. This standardizes much of the behaviour. Pass `--no-stub` to esptool.py in order to disable the software stub loader.
 
 An open source library to implement MCU-to-MCU serial flashing (no esptool.py required) is available at https://github.com/espressif/esp-serial-flasher
-
 # Packet Description
 
 ## Overview
@@ -96,7 +95,7 @@ Byte   | Name        | Description                 | Input Data                 
 -------|-------------|-----------------------------|-------------------------------------------|-------------
 `0x02` | FLASH_BEGIN | [Begin Flash Download](#writing-data)        | Four 32-bit words: size to erase, number of data packets, data size in one packet, flash offset. |
 `0x03` | FLASH_DATA  | [Flash Download Data](#writing-data) | Four 32-bit words: data size, sequence number, `0`, `0`, then data. Uses [Checksum](#checksum). |
-`0x04` | FLASH_END   | [Finish Flash Download](#writing-data) | One 32-bit word: `0` to reboot, `1` to stay in loader.
+`0x04` | FLASH_END   | [Finish Flash Download](#writing-data) | One 32-bit word: `0` to reboot, `1` "run to user code". Not necessary to send this command if you wish to stay in the loader |
 `0x05` | MEM_BEGIN   | [Begin RAM Download Start](#writing-data)    | total size, number of data packets, data size in one packet, memory offset |
 `0x06` | MEM_END     | [Finish RAM Download](#writing-data)         | Two 32-bit words: execute flag, entry point address |
 `0x07` | MEM_DATA    | [RAM Download Data](#writing-data)           | Four 32-bit words: data size, sequence number, `0`, `0`, then data. Uses [Checksum](#checksum). |
@@ -113,7 +112,7 @@ Byte   | Name                | Description                 | Input Data     | Ou
 `0x0f` | CHANGE_BAUDRATE  | [Change Baud rate](#initial-synchronisation) | Two 32-bit words: new baud rate, `0` if we are talking to the ROM flasher or the current/old baud rate if we are talking to the software stub flasher.
 `0x10` | FLASH_DEFL_BEGIN | [Begin compressed flash download](#writing-data) | Four 32-bit words: uncompressed size, number of data packets, data packet size, flash offset.<br>With stub loader the uncompressed size is exact byte count to be written, whereas on ROM bootloader it is rounded up to flash erase block size.
 `0x11` | FLASH_DEFL_DATA  | [Compressed flash download data](#writing-data)  | Four 32-bit words: data size, sequence number, `0`, `0`, then data. Uses [Checksum](#checksum).   | Error code `0xC1` on checksum error.
-`0x12` | FLASH_DEFL_END   | [End compressed flash download](#writing-data)   | One 32-bit word: `0` to reboot, `1` to stay in loader.
+`0x12` | FLASH_DEFL_END   | [End compressed flash download](#writing-data)   | One 32-bit word: `0` to reboot, `1` to "run user code". Not necessary to send this command if you wish to stay in the loader. |
 `0x13` | SPI_FLASH_MD5    | [Calculate MD5 of flash region](#verifying-uploaded-data)   | Four 32-bit words: address, size, `0`, `0` | Body contains 16 raw bytes (stub loader) or 32 hex-coded ASCII (ROM loader) of calculated MD5
 
 ### Supported by software loader only (ESP8266 & ESP32)
@@ -167,14 +166,14 @@ Note: Because this checksum is not adequate to ensure valid data, the SPI_FLASH_
 (Includes RAM Download, Flash Download, Compressed Flash Download.)
 
 * RAM Download (MEM_BEGIN, MEM_DATA, MEM_END) loads data into the ESP chip memory space and (optionally) executes it.
-* Flash Download (FLASH_BEGIN, FLASH_DATA, FLASH_END) flashes data into the ESP SPI flash.
+* Flash Download (FLASH_BEGIN, FLASH_DATA) flashes data into the ESP SPI flash.
 * Compressed Flash Download is the same, only the data is compressed using the gzip Deflate algorithm to reduce serial overhead. Not supported on ESP8266 ROM loader.
 
 All three of these sequences follow a similar pattern:
 
 * A _BEGIN command (FLASH_BEGIN, etc) is sent which contains basic parameters for the flash erase size, start address to write to, etc. The uploader also needs to specify how many "blocks" of data (ie individual data packets) will be sent, and how big each packet is.
 * One or more _DATA commands (FLASH_DATA, etc) is sent where the data payload contains the actual data to write to flash/RAM. In the case of Compressed Flash Downloads, the data is compressed using the gzip deflate algorithm. The number of _DATA commands is specified in the _BEGIN command, as is the size of each _DATA payload. The last data block should be padded to the block size with 0xFF bytes.
-* An _END command (FLASH_END, etc) is sent to finish the download and optionally reset the chip (or jump to an address in RAM, in the case of MEM_END).
+* An _END command (FLASH_END, etc) is sent to exit the bootloader and optionally reset the chip (or jump to an address in RAM, in the case of MEM_END). Not necessary to send after flashing if you wish to continue sending other or different commands.
 
 It's not necessary to send flash erase commands before sending commands to write to flash, etc. The ROM loaders erase the to-be-written region in response to the FLASH*_BEGIN command. The software loaders do just-in-time erasing as they write data, to maximise overall flashing performance (each block of data is read into RAM via serial while the previous block is simultaneously being written to flash, and 4KB and 64KB erases are done as needed before writing to flash).
 
