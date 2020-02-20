@@ -113,7 +113,7 @@ Byte   | Name                | Description                 | Input Data     | Ou
 `0x10` | FLASH_DEFL_BEGIN | [Begin compressed flash download](#writing-data) | Four 32-bit words: uncompressed size, number of data packets, data packet size, flash offset.<br>With stub loader the uncompressed size is exact byte count to be written, whereas on ROM bootloader it is rounded up to flash erase block size.
 `0x11` | FLASH_DEFL_DATA  | [Compressed flash download data](#writing-data)  | Four 32-bit words: data size, sequence number, `0`, `0`, then data. Uses [Checksum](#checksum).   | Error code `0xC1` on checksum error.
 `0x12` | FLASH_DEFL_END   | [End compressed flash download](#writing-data)   | One 32-bit word: `0` to reboot, `1` to "run user code". Not necessary to send this command if you wish to stay in the loader. |
-`0x13` | SPI_FLASH_MD5    | [Calculate MD5 of flash region](#verifying-uploaded-data)   | Four 32-bit words: address, size, `0`, `0` | Body contains 16 raw bytes (stub loader) or 32 hex-coded ASCII (ROM loader) of calculated MD5
+`0x13` | SPI_FLASH_MD5    | [Calculate MD5 of flash region](#verifying-uploaded-data)   | Four 32-bit words: address, size, `0`, `0` | Body contains 16 raw bytes of MD5 followed by 2 status bytes (stub loader) or 32 hex-coded ASCII (ROM loader) of calculated MD5
 
 ### Supported by software loader only (ESP8266 & ESP32)
 
@@ -191,7 +191,7 @@ The 8-bit checksum used in the upload protocol is not sufficient to ensure valid
 
 The SPI_FLASH_MD5 command passes the start address in flash and the size of data to calculate. The MD5 value is returned in the response payload, before the status bytes.
 
-Note that the ESP32 ROM loader returns the md5sum as 32 hex encoded ASCII bytes, whereas the software loader returns the md5sum as 16 raw data bytes.
+Note that the ESP32 ROM loader returns the md5sum as 32 hex encoded ASCII bytes, whereas the software loader returns the md5sum as 16 raw data bytes of MD5 followed by 2 status bytes.
 
 ## SPI Configuration Commands
 
