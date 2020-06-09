@@ -1,3 +1,7 @@
+# IMPORTANT 
+
+The ESP32 has a 45k ohm internal pull-up/pull-down resistor at GPIO00 (and other pins). If you want to connect a switch button to enter the boot mode, this has to be a strong pull-down. For example a 10k resistor to GND. 
+
 # ESP32 Boot Mode Selection
 
 Guide to selecting boot mode correctly on ESP32.
