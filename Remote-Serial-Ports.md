@@ -6,21 +6,24 @@ It is possible to connect to any networked remote serial port that supports [RFC
 esptool.py --port rfc2217://192.168.1.77:4000 flash_id
 ```
 
-Custom baud rates and DTR/RTS automatic resetting are supported over the RFC2217 protocol, the same as for a local serial port (note: [automatic resetting may have some difficulties due to network latency](https://github.com/espressif/esptool/issues/383)).
+Custom baud rates and DTR/RTS automatic resetting are supported over the RFC2217 protocol, the same as for a local serial port.
 
 ## Pyserial Example Servers
 
 pyserial (which is a dependency of esptool.py) includes two RFC2217 example programs - [a single-port example](http://pyserial.readthedocs.io/en/latest/examples.html#single-port-tcp-ip-serial-bridge-rfc-2217) and a [multi-port example](http://pyserial.readthedocs.io/en/latest/examples.html#multi-port-tcp-ip-serial-bridge-rfc-2217).
-
 These example servers can run on any OS that supports pyserial, and are the simplest way to connect to an Espressif SoC over the network.
+
+There is an issue with [automatic resetting due to network latency](https://github.com/espressif/esptool/issues/383).
+In order to work around this issue, a modified version of the single-port server example called `esp_rfc2217_server.py` is
+provided with Esptool.
 
 On server:
 ```
-rfc2217_server.py -p 4000 /dev/ttyUSB1
+esp_rfc2217_server.py -p 4000 /dev/ttyUSB1
 ```
 On client:
 ```
-esptool.py --port rfc2217://ADDRESS_OF_SERVER:4000 flash_id
+esptool.py --port rfc2217://ADDRESS_OF_SERVER:4000?ign_set_control flash_id
 ```
 
 # Raw sockets
