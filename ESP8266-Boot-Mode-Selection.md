@@ -6,16 +6,16 @@ On many development boards with built-in USB/Serial, this is done for you and `e
 
 # Required Pins
 
-The following ESP8266 pins must be pulled high/low for either normal or serial bootloader operation. Most development boards or modules make these connections already, internally:
+The following ESP8266 pins must be in a known state for either normal (flash boot) or serial bootloader operation. Most development boards or modules make necessary connections already, internally:
 
-GPIO | Must Be Pulled
----- | -----------------------------------------------
-15   | Low/GND (directly, or with a resistor)
-2    | High/VCC (always use a resistor)
+GPIO | State
+---- | --------------------------------------------------------------------------
+15   | Pulled Low/GND (directly connected to GND, or external pull-down resistor)
+2    | Pull-up resistor High/VCC, or No Connection (pin has internal weak pullup, external pullup resistor is optional)
 
-If these pins are set differently to shown, nothing on the ESP8266 will work as expected. See [this wiki page](https://github.com/esp8266/esp8266-wiki/wiki/Boot-Process#esp-boot-modes) to see what boot modes are enabled for different pin combinations.
+If these pins are set differently to shown, nothing on the ESP8266 will work as expected. See [ESP8266 Pin List document](https://www.espressif.com/en/support/documents/technical-documents?keys=ESP8266+Pin+List) to see what boot modes are enabled for different pin combinations.
 
-GPIO2 should always use a pullup resistor to VCC, not a direct connection. This is because it is configured as an output by the boot ROM. If GPIO15 is unused then it can be connected directly to ground, but it's safest to use a pulldown resistor here as well.
+When the ESP8266 goes into serial bootloader mode, the Boot ROM switches GPIO2 to an output and the UART TX signal is also output to this pin. For this reason GPIO2 should not be directly connected to VCC. Similarly, make sure GPIO2 is not connected to another peripheral where this may cause an issue when in download mode.
 
 # Select bootloader mode
 
