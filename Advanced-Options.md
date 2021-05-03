@@ -11,9 +11,9 @@ By default, esptool.py tries to hard reset the chip into bootloader mode before 
 The `--before` argument allows you to specify whether the chip needs resetting into bootloader mode before esptool.py talks to it.
 
 * `--before default_reset` is the default, which uses DTR & RTS serial control lines (see [Entering The Bootloader](https://github.com/espressif/esptool#entering-the-bootloader)) to try to reset the chip into bootloader mode.
-* `--before no_reset` will skip any DTR/RTS control signal assignment and just start sending a serial synchronisation command to the chip. This is useful if your chip doesn't have DTR/RTS, or for some serial interfaces (like Arduino board onboard serial) which behave differently when DTR/RTS are toggled.
-* `--before no_reset_no_sync` will skip any DTR/RTS control signal assignment and skip also the serial synchronization command. This is useful if your chip is already running the boot stub and you want to avoid resetting the chip and uploading the stub again.
-* `--before usb_reset` will use custom reset sequence for USB-JTAG-Serial used for example for ESP32-C3 connected to the native USB interface. Usually, this option doesn't have to be used directly. Esptool should be able to detect connection through native USB.  
+* `--before no_reset` will skip DTR/RTS control signal assignments and just start sending a serial synchronisation command to the chip. This is useful if your chip doesn't have DTR/RTS, or for some serial interfaces (like Arduino board onboard serial) which behave differently when DTR/RTS are toggled.
+* `--before no_reset_no_sync` will skip DTR/RTS control signal assignments and skip also the serial synchronization command. This is useful if your chip is already running the stub bootloader and you want to avoid resetting the chip and uploading the stub again.
+* `--before usb_reset` will use custom reset sequence for USB-JTAG-Serial (used for example for ESP32-C3 connected through the native USB interface). Usually, this option doesn't have to be used directly. Esptool should be able to detect connection through native USB.  
 
 ## Reset After Operation
 
@@ -22,7 +22,7 @@ The `--after` argument allows you to specify whether the chip should be reset af
 * `--after hard_reset` is the default. The DTR serial control line is used to reset the chip into a normal boot sequence.
 * `--after soft_reset` is currently only supported on ESP8266. This runs the user firmware, but any subsequent reset will return to the serial bootloader. This was the reset behaviour in esptool.py v1.x.
 * `--after no_reset` leaves the chip in the serial bootloader, no reset is performed.
-* `--after no_reset_stub` leaves the chip in stub bootloader, no reset is performed.
+* `--after no_reset_stub` leaves the chip in the stub bootloader, no reset is performed.
 
 # Disabling Boot Stub
 
