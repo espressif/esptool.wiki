@@ -331,11 +331,10 @@ espefuse.py execute_scripts efuse_script1.py efuse_script2.py ...
 This command allows burning all needed eFuses at one time based on your own python script and control issues during the burn process if so it will abort the burn process. This command has a few arguments:
 
 - `scripts` is a list of scripts. The special format of python scripts can be executed inside espefuse.py.
-- `--only_burn_at_end` is a flag. It allows doing one burn operation after all scripts. It is set by default as True and cannot be changed.
 
 Below you can see some examples of the script. This script file is run from espefuse.py as `exec(open(file.name).read())` it means that some functions and imported libs are available for using like `os`. Please use only provided functions. If you want to use other libs in the script you can add them manually.
 
-Inside this script, you can call all commands which are available in CLI, see `espefuse.py --help`. To run a efuse command you need to call `espefuse(esp, efuses, args, 'burn_efuse DISABLE_DL_DECRYPT 1')`. This command will not burn eFuses immediately because the `execute_scripts` was called with the default `only_burn_at_end` flag. But if necessary, you can call `efuses.burn_all()` which asks you `Type 'BURN' (all capitals) to continue.`. To skip this question and go without confirmation just add the `--do-not-confirm` flag to the `execute_scripts` command.
+Inside this script, you can call all commands which are available in CLI, see `espefuse.py --help`. To run a efuse command you need to call `espefuse(esp, efuses, args, 'burn_efuse DISABLE_DL_DECRYPT 1')`. This command will not burn eFuses immediately, the burn occurs at the end of all scripts. But if necessary, you can call `efuses.burn_all()` which asks you `Type 'BURN' (all capitals) to continue.`. To skip this question and go without confirmation just add the `--do-not-confirm` flag to the `execute_scripts` command.
 
 ```
 espefuse.py execute_scripts efuse_script1.py --do-not-confirm
