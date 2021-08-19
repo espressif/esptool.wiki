@@ -371,6 +371,6 @@ After `efuses.burn_all()`, all needed eFuses will be burnt to chip in order BLK_
 
 The script below burns some eFuses and checks them after reading back. To check read and write protection using `is_readable()` and `is_writeable()`.
 
-See test/efuse_scripts/esp32s2/test_efuse_script.py
+See [test_efuse_script.py](https://github.com/espressif/esptool/blob/master/test/efuse_scripts/esp32xx/test_efuse_script.py)
 
 
