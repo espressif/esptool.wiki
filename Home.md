@@ -1,1 +1,1 @@
-Welcome to the esptool wiki!
+The previous content of the wiki was moved to the official [documentation](https://docs.espressif.com/projects/esptool).
